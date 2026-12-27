@@ -1,0 +1,124 @@
+{
+ "id": "2026-12-27-a",
+ "message": "נוספו 2 פניות: אוניברסיטת תיאון ו-Harvard Innovation Lab",
+ "records": [
+  {
+   "col": "orgs",
+   "id": "seed-org-theon",
+   "data": {
+    "name": "אוניברסיטת תיאון",
+    "type": "אוניברסיטה",
+    "importance": "בינונית",
+    "createdBy": "סביל סעיד"
+   }
+  },
+  {
+   "col": "orgs",
+   "id": "seed-org-harvard-ilab",
+   "data": {
+    "name": "Harvard Innovation Lab",
+    "type": "מרכז חדשנות",
+    "importance": "גבוהה",
+    "createdBy": "סביל סעיד"
+   }
+  },
+  {
+   "col": "outreach",
+   "id": "seed-out-theon",
+   "data": {
+    "title": "פגישת היכרות עם אוניברסיטת תיאון",
+    "orgId": "seed-org-theon",
+    "contactId": "",
+    "status": "פגישה נקבעה",
+    "owner": "סביל סעיד",
+    "cat": "אוניברסיטאות ומוסדות אקדמיים",
+    "type": "לא רשמית",
+    "next": "פגישת היכרות ב-Google Meet",
+    "followUp": "2027-01-07",
+    "pri": "בינונית",
+    "stage": "פנייה ראשונית",
+    "channel": "",
+    "behalf": "צוות T2MED27",
+    "firstDate": "",
+    "lastDate": "",
+    "collab": "",
+    "summary": "פנייה לא רשמית. נקבעה פגישה ב-Google Meet ל-7 בינואר 2027 בשעה 09:30.",
+    "links": "",
+    "meetAt": "2027-01-07T09:30",
+    "meetVia": "Google Meet",
+    "archived": false,
+    "createdBy": "סביל סעיד"
+   }
+  },
+  {
+   "col": "outreach",
+   "id": "seed-out-harvard-ilab",
+   "data": {
+    "title": "שיתוף פעולה עם Harvard Innovation Lab",
+    "orgId": "seed-org-harvard-ilab",
+    "contactId": "",
+    "status": "ממתינה לתגובה",
+    "owner": "סביל סעיד",
+    "cat": "שיתוף פעולה בינלאומי",
+    "type": "לא רשמית",
+    "next": "תיאום שיחת Zoom ראשונית",
+    "followUp": "",
+    "pri": "גבוהה",
+    "stage": "המשך קשר",
+    "channel": "",
+    "behalf": "צוות T2MED27",
+    "firstDate": "",
+    "lastDate": "",
+    "collab": "",
+    "summary": "פנייה לא רשמית. התקבל מענה והם מעוניינים. ממתינים לתשובה לגבי קביעת שיחת Zoom ראשונית.",
+    "links": "",
+    "meetAt": "",
+    "meetVia": "Zoom",
+    "archived": false,
+    "createdBy": "סביל סעיד"
+   }
+  },
+  {
+   "col": "notes",
+   "id": "seed-note-theon",
+   "data": {
+    "targetType": "o",
+    "targetId": "seed-out-theon",
+    "kind": "interaction",
+    "text": "נקבעה פגישה ב-Google Meet ל-7 בינואר 2027 בשעה 09:30.",
+    "by": "סביל סעיד"
+   }
+  },
+  {
+   "col": "notes",
+   "id": "seed-note-harvard",
+   "data": {
+    "targetType": "o",
+    "targetId": "seed-out-harvard-ilab",
+    "kind": "interaction",
+    "text": "התקבל מענה מ-Harvard Innovation Lab והם מעוניינים. ממתינים לתשובה לגבי קביעת שיחת Zoom ראשונית.",
+    "by": "סביל סעיד"
+   }
+  },
+  {
+   "col": "activity",
+   "id": "seed-act-theon",
+   "data": {
+    "by": "סביל סעיד",
+    "text": "פנייה חדשה: \"פגישת היכרות עם אוניברסיטת תיאון\" (נוספה על ידי Claude)",
+    "refType": "o",
+    "refId": "seed-out-theon"
+   }
+  },
+  {
+   "col": "activity",
+   "id": "seed-act-harvard",
+   "data": {
+    "by": "סביל סעיד",
+    "text": "פנייה חדשה: \"שיתוף פעולה עם Harvard Innovation Lab\" (נוספה על ידי Claude)",
+    "refType": "o",
+    "refId": "seed-out-harvard-ilab"
+   }
+  }
+ ]
+}
