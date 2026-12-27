@@ -1,16 +1,17 @@
 {
- "id": "2026-12-27-a",
- "message": "נוספו 2 פניות: אוניברסיטת תיאון ו-Harvard Innovation Lab",
+ "id": "2026-12-27-b",
+ "message": "נוספו 2 פניות: Taiwan University ו-Harvard Innovation Lab",
  "records": [
   {
    "col": "orgs",
    "id": "seed-org-theon",
    "data": {
-    "name": "אוניברסיטת תיאון",
+    "name": "Taiwan University",
     "type": "אוניברסיטה",
     "importance": "בינונית",
     "createdBy": "סביל סעיד"
-   }
+   },
+   "upsert": true
   },
   {
    "col": "orgs",
@@ -20,13 +21,14 @@
     "type": "מרכז חדשנות",
     "importance": "גבוהה",
     "createdBy": "סביל סעיד"
-   }
+   },
+   "upsert": true
   },
   {
    "col": "outreach",
    "id": "seed-out-theon",
    "data": {
-    "title": "פגישת היכרות עם אוניברסיטת תיאון",
+    "title": "פגישת היכרות עם Taiwan University",
     "orgId": "seed-org-theon",
     "contactId": "",
     "status": "פגישה נקבעה",
@@ -48,7 +50,8 @@
     "meetVia": "Google Meet",
     "archived": false,
     "createdBy": "סביל סעיד"
-   }
+   },
+   "upsert": true
   },
   {
    "col": "outreach",
@@ -76,7 +79,8 @@
     "meetVia": "Zoom",
     "archived": false,
     "createdBy": "סביל סעיד"
-   }
+   },
+   "upsert": true
   },
   {
    "col": "notes",
@@ -105,20 +109,22 @@
    "id": "seed-act-theon",
    "data": {
     "by": "סביל סעיד",
-    "text": "פנייה חדשה: \"פגישת היכרות עם אוניברסיטת תיאון\" (נוספה על ידי Claude)",
+    "text": "פנייה חדשה: \"פגישת היכרות עם Taiwan University\"",
     "refType": "o",
     "refId": "seed-out-theon"
-   }
+   },
+   "upsert": true
   },
   {
    "col": "activity",
    "id": "seed-act-harvard",
    "data": {
     "by": "סביל סעיד",
-    "text": "פנייה חדשה: \"שיתוף פעולה עם Harvard Innovation Lab\" (נוספה על ידי Claude)",
+    "text": "פנייה חדשה: \"שיתוף פעולה עם Harvard Innovation Lab\"",
     "refType": "o",
     "refId": "seed-out-harvard-ilab"
-   }
+   },
+   "upsert": true
   }
  ]
 }

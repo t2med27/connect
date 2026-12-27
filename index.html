@@ -485,8 +485,8 @@ const typTag=t=>`<span class="typ ${(t||"רשמית")==="לא רשמית"?"i":"f
 const priTag=p=>p?`<span class="pri ${p==="גבוהה"?"h":p==="נמוכה"?"l":"m"}">${esc(p)}</span>`:"";
 
 // ---------- version notice ----------
-const APP_VERSION="2026.12.27.5";
-const WHATS_NEW=["נוספו שתי פניות לא רשמיות: פגישת היכרות עם אוניברסיטת תיאון (7 בינואר 2027, 09:30, Google Meet) ושיתוף פעולה עם Harvard Innovation Lab (ממתינה לתגובה לגבי שיחת Zoom)."];
+const APP_VERSION="2026.12.27.6";
+const WHATS_NEW=["נוספו שתי פניות לא רשמיות: פגישת היכרות עם Taiwan University (7 בינואר 2027, 09:30, Google Meet) ושיתוף פעולה עם Harvard Innovation Lab (ממתינה לתגובה לגבי שיחת Zoom)."];
 // ---------- state ----------
 let me=ls.get("t2c_name")||"",myTeam=ls.get("t2c_team")||"",uid=null;
 let db=null,downloads=null,userCap=null;
@@ -1355,7 +1355,11 @@ async function importSeed(){
     for(const r of seed.records){
       if(!r||!r.col||!r.id||!r.data)continue;
       const ref=db.doc(r.col+"/"+r.id);
-      if((await ref.get()).exists)continue;
+      const cur=await ref.get();
+      if(cur.exists){
+        if(r.upsert){await ref.update({...r.data,updatedAt:now,updatedBy:r.data.createdBy||cur.data().updatedBy||""});added++}
+        continue;
+      }
       const extra=r.col==="notes"||r.col==="activity"?{at:now+added}:{createdAt:now,updatedAt:now,updatedBy:r.data.createdBy||""};
       await ref.set({...r.data,...extra});added++;
     }
