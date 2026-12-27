@@ -685,8 +685,7 @@ tbody tr:hover td:first-child{box-shadow:inset -3px 0 0 var(--mint)}
 @media (prefers-reduced-motion:reduce){.hero::before,.hero::after,.gate .side::before,.gate .side::after{animation:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js"></script>
-<script>document.write('<script src="store.js?v='+encodeURIComponent(new URLSearchParams(location.search).get("v")||Date.now())+'"><\/script>')</script>
+<script>(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get("v")||Date.now());document.write('<script src="config.js?v='+v+'"><\/script><script src="store.js?v='+v+'"><\/script>')})()</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
