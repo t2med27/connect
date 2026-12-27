@@ -161,6 +161,7 @@ button.nav{background:none;border:0;width:100%;text-align:start;font:inherit;fon
       <div class="srch"><kbd class="kk" aria-hidden="true">Ctrl K</kbd><input id="gq" type="search" placeholder="חיפוש פניות, אנשי קשר וארגונים" aria-label="חיפוש כללי" autocomplete="off"><div class="res" id="gres" hidden></div></div>
       <span class="sync" id="sync">טוען נתונים...</span>
       <button class="btn" id="exportBtn" type="button">ייצוא לאקסל</button>
+      <button class="pres" id="pres" type="button" data-go="team" hidden></button>
       <button class="lng" type="button" data-lang data-noi18n title="English / עברית"><span class="lng-a">EN</span><span class="lng-b">עב</span></button>
       <button class="bell" id="bellBtn" type="button" aria-label="התראות"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><b id="bellN" hidden></b></button>
       <div class="notif" id="notif" hidden></div>
@@ -744,9 +745,9 @@ const typTag=t=>`<span class="typ ${(t||"רשמית")==="לא רשמית"?"i":"f
 const priTag=p=>p?`<span class="pri ${p==="גבוהה"?"h":p==="נמוכה"?"l":"m"}">${esc(p)}</span>`:"";
 
 // ---------- version notice ----------
-const APP_VERSION="2026.12.27.10";
-const WHATS_NEW=["אפשר לעבור בין עברית לאנגלית בכפתור EN / עב בפס העליון. בחירת השפה נשמרת אצלכם.","באנגלית כל העיצוב מתהפך משמאל לימין, כולל התאריכים, הגיבוי לאקסל ותשובות העוזר.","הנתונים במערכת נשארים זהים בשתי השפות, כך שכל אחד בצוות יכול לעבוד בשפה שנוחה לו."];
-const WHATS_NEW_EN=["You can now switch between Hebrew and English with the EN / עב button in the top bar. Your choice is saved.","In English the whole layout flips to left-to-right, including dates, the Excel backup and the assistant's replies.","The data stays the same in both languages, so each teammate can work in the language they prefer."];
+const APP_VERSION="2026.12.27.11";
+const WHATS_NEW=["בפס העליון רואים מי מחובר עכשיו למערכת. לחיצה פותחת את עמוד הצוות.","עמוד הצוות חדש: לכל אחד כרטיס עם מצב החיבור, הפניות הפעילות, הפגישות, מה שאושר, מעקבים באיחור והפעולות שלו השבוע.","מכל כרטיס אפשר לקפוץ ישר לפניות של אותו חבר צוות."];
+const WHATS_NEW_EN=["The top bar now shows who is online. Click it to open the team page.","New team page: each person has a card with online status, active outreach, meetings, confirmed partnerships, overdue follow-ups and their actions this week.","From each card you can jump straight to that teammate's outreach."];
 // ---------- state ----------
 let me=ls.get("t2c_name")||"",myTeam=ls.get("t2c_team")||"",uid=null;
 let db=null,downloads=null,userCap=null;
@@ -798,17 +799,28 @@ $("gateForm").addEventListener("submit",async e=>{
   $("gCode").value="";
   me=v;myTeam=$("gTeam").value;ls.set("t2c_name",me);ls.set("t2c_team",myTeam);showUser();connect();
 });
-$("logout").addEventListener("click",async()=>{ls.set("t2c_name","");await T2C_STORE.signOut();location.reload()});
+$("logout").addEventListener("click",async()=>{try{clearInterval(beatTimer);await beat({off:true})}catch(x){}ls.set("t2c_name","");await T2C_STORE.signOut();location.reload()});
+let memberKey="",beatTimer=0;
+const tx=(h,e)=>window.T2C_LANG==="en"?e:h;
+const ONLINE_MS=150000;
+const isOnline=m=>m&&!m.off&&Date.now()-(m.lastSeen||0)<ONLINE_MS;
+async function beat(extra){
+  if(!db||!me||!memberKey)return;
+  try{await db.doc("members/"+memberKey).set({name:me,team:myTeam,uid:uid||null,lastSeen:Date.now(),where:route,off:false,since:sessionStart,...(extra||{})})}catch(e){}
+}
+const sessionStart=Date.now();
+addEventListener("visibilitychange",()=>{if(!document.hidden)beat()});
 async function registerMember(){
   if(!db||!me)return;
-  const key="m-"+norm(me).replace(/[^a-z0-9\u0590-\u05ff]+/g,"-").replace(/[^\w\-]/g,c=>c.charCodeAt(0).toString(36)).slice(0,120);
-  try{await db.doc("members/"+key).set({name:me,team:myTeam,uid:uid||null,lastSeen:Date.now()})}catch(e){}
+  memberKey="m-"+norm(me).replace(/[^a-z0-9\u0590-\u05ff]+/g,"-").replace(/[^\w\-]/g,c=>c.charCodeAt(0).toString(36)).slice(0,120);
+  await beat();
+  clearInterval(beatTimer);beatTimer=setInterval(()=>{if(!document.hidden)beat()},45000);
 }
 
 // ---------- routing ----------
 const ROUTES=["dashboard","mine","outreach","pipeline","followups","contacts","orgs","activity","team","help"];
 function readRoute(){const h=location.hash.slice(1);route=ROUTES.includes(h)?h:"dashboard"}
-addEventListener("hashchange",()=>{readRoute();$("sb").classList.remove("open");render();scrollTo(0,0)});
+addEventListener("hashchange",()=>{readRoute();beat();$("sb").classList.remove("open");render();scrollTo(0,0)});
 $("menuBtn").addEventListener("click",()=>$("sb").classList.toggle("open"));
 function go(r,f){$("sb").classList.remove("open");if(f)Object.assign(filt,{type:"",q:"",status:"",cat:"",owner:"",behalf:"",pri:"",overdue:false,arch:false},f);if(location.hash==="#"+r)render();else location.hash=r}
 
@@ -970,10 +982,71 @@ function vOrgs(){
 function vActivity(){
   return `<div class="ph"><div><h1>פעילות אחרונה</h1><p>כל מה שקרה במערכת, לפי סדר כרונולוגי</p></div></div><div class="box">${actList(acts.slice(0,150))}</div>`;
 }
+const WHERE={dashboard:["בלוח הבקרה","on the dashboard"],mine:["במרחב העבודה שלו","in their workspace"],outreach:["ברשימת הפניות","in the outreach list"],pipeline:["בלוח השלבים","on the pipeline"],followups:["במעקבים","in follow-ups"],contacts:["באנשי הקשר","in contacts"],orgs:["בארגונים","in organizations"],activity:["בפעילות האחרונה","in recent activity"],team:["בעמוד הצוות","on the team page"],help:["במרכז ההדרכה","in the help center"]};
+const whereTxt=w=>{const x=WHERE[w];return x?tx(x[0],x[1]):""};
+function members(){
+  const byName=new Map();
+  for(const m of M.values()){const k=m.name;if(!k)continue;const p=byName.get(k);if(!p||(m.lastSeen||0)>(p.lastSeen||0))byName.set(k,m)}
+  return [...byName.values()];
+}
+function renderPresence(){
+  const el=$("pres");if(!el)return;
+  const on=members().filter(isOnline).sort((a,b)=>(a.name===me?-1:b.name===me?1:(b.lastSeen||0)-(a.lastSeen||0)));
+  if(!on.length){el.hidden=true;return}
+  el.hidden=false;
+  el.title=on.map(m=>`${m.name}${m.where?" · "+whereTxt(m.where):""}`).join("\n");
+  el.innerHTML=`<span class="pav">${on.slice(0,4).map(m=>`<span class="av s" style="--c:${colorOf(m.name)}">${esc(initials(m.name))}</span>`).join("")}${on.length>4?`<span class="av s more">+${on.length-4}</span>`:""}</span><span class="pl"><i></i>${on.length===1?tx("מחובר/ת 1","1 online"):tx(`${on.length} מחוברים`,`${on.length} online`)}</span>`;
+}
+setInterval(()=>{renderPresence();if(route==="team"&&!drawer&&!document.querySelector(".view :focus"))render()},30000);
 function vTeam(){
-  const ms=[...M.values()].sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0));
-  return `<div class="ph"><div><h1>הצוות</h1><p>כל המשתמשים שנכנסו למערכת. הרשימה מתעדכנת אוטומטית</p></div></div>
-  ${ms.length?`<div class="tbl"><table class="stack"><thead><tr><th>שם</th><th>צוות</th><th>פניות פעילות באחריות</th><th>כניסה אחרונה</th></tr></thead><tbody>${ms.map(m=>`<tr data-go-owner="${esc(m.name)}"><td>${who(m.name)}</td><td>${esc(m.team||"")}</td><td>${[...O.values()].filter(o=>o.owner===m.name&&isActive(o)).length}</td><td>${esc(ago(m.lastSeen))}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">טוען...</div>`}
+  const DAY=86400000,now=Date.now(),wk=now-7*DAY;
+  const ms=members().sort((a,b)=>(isOnline(b)-isOnline(a))||((b.lastSeen||0)-(a.lastSeen||0)));
+  const online=ms.filter(isOnline);
+  const weekActs=acts.filter(a=>a.at>=wk);
+  const outs=[...O.values()].filter(o=>!o.archived);
+  const newWeek=outs.filter(o=>(o.createdAt||0)>=wk).length;
+  const meets=outs.filter(o=>o.status==="פגישה נקבעה"||meetSoon(o)).length;
+  const card=m=>{
+    const mine=outs.filter(o=>o.owner===m.name);
+    const act=mine.filter(isActive);
+    const conf=mine.filter(o=>o.status==="אושרה").length;
+    const mt=mine.filter(o=>o.status==="פגישה נקבעה"||meetSoon(o)).length;
+    const ov=mine.filter(isOverdue).length;
+    const my=acts.filter(a=>a.by===m.name);
+    const myWeek=my.filter(a=>a.at>=wk);
+    const days=[...Array(7)].map((_,i)=>{const d0=new Date();d0.setHours(0,0,0,0);const st=d0.getTime()-(6-i)*DAY;return myWeek.filter(a=>a.at>=st&&a.at<st+DAY).length});
+    const mx=Math.max(1,...days);
+    const dn=window.T2C_LANG==="en"?["S","M","T","W","T","F","S"]:["א","ב","ג","ד","ה","ו","ש"];
+    const dayLbl=i=>{const d=new Date(now-(6-i)*DAY);return dn[d.getDay()]};
+    const stc=ST.map(x=>({...x,k:mine.filter(o=>o.status===x.n).length})).filter(x=>x.k);
+    const last=my[0];
+    const on=isOnline(m);
+    return `<article class="mcard${on?" on":""}${m.name===me?" me":""}">
+      <header><span class="mav" style="--c:${colorOf(m.name)}">${esc(initials(m.name))}<i class="dot"></i></span>
+      <div class="mh"><h3>${esc(m.name)}${m.name===me?` <small>${tx("(את/ה)","(you)")}</small>`:""}</h3><p>${esc(m.team||"")}</p>
+      <span class="mst">${on?`<b>${tx("מחובר/ת עכשיו","Online now")}</b>${m.where?" · "+esc(whereTxt(m.where)):""}`:esc(tx("נראה/תה לאחרונה ","Last seen ")+ago(m.lastSeen))}</span></div></header>
+      <div class="mstats">
+        <div><b>${act.length}</b><span>${tx("פניות פעילות","Active")}</span></div>
+        <div><b>${mt}</b><span>${tx("פגישות","Meetings")}</span></div>
+        <div><b>${conf}</b><span>${tx("אושרו","Confirmed")}</span></div>
+        <div class="${ov?"bad":""}"><b>${ov}</b><span>${tx("באיחור","Overdue")}</span></div>
+      </div>
+      <div class="mbar" title="${esc(stc.map(x=>`${window.T2C_TR?window.T2C_TR(x.n):x.n}: ${x.k}`).join(" · "))}">${stc.length?stc.map(x=>`<i style="flex:${x.k};background:${x.c}"></i>`).join(""):`<i class="none"></i>`}</div>
+      <div class="mweek"><div class="spark">${days.map((v,i)=>`<span><i style="height:${Math.round(v/mx*100)}%" class="${v?"":"z"}"></i><em>${dayLbl(i)}</em></span>`).join("")}</div>
+      <div class="mwk"><b>${myWeek.length}</b><span>${tx("פעולות השבוע","actions this week")}</span></div></div>
+      <div class="mlast">${last?`<span>${esc(window.T2C_TR?window.T2C_TR(last.text):last.text)}</span><small>${esc(ago(last.at))}</small>`:`<span class="sub">${tx("עדיין אין פעולות","No actions yet")}</span>`}</div>
+      <button class="btn mgo" type="button" data-go-owner="${esc(m.name)}">${tx("לפניות של ","View outreach of ")+esc(m.name.split(" ")[0])}</button>
+    </article>`;
+  };
+  return `<div class="ph"><div><h1>${tx("הצוות","Team")}</h1><p>${tx("מי מחובר עכשיו, ואיך כל אחד מתקדם. מתעדכן אוטומטית","Who is online now, and how everyone is progressing. Updates automatically")}</p></div></div>
+  <div class="tsum">
+    <div class="tk"><span class="live"><i></i></span><b>${online.length}</b><span>${tx("מחוברים עכשיו","Online now")}</span></div>
+    <div class="tk"><b>${ms.length}</b><span>${tx("חברי צוות במערכת","Team members")}</span></div>
+    <div class="tk"><b>${weekActs.length}</b><span>${tx("פעולות השבוע","Actions this week")}</span></div>
+    <div class="tk"><b>${newWeek}</b><span>${tx("פניות חדשות השבוע","New outreach this week")}</span></div>
+    <div class="tk"><b>${meets}</b><span>${tx("פגישות שנקבעו","Meetings scheduled")}</span></div>
+  </div>
+  ${ms.length?`<div class="mgrid">${ms.map(card).join("")}</div>`:`<div class="empty">${tx("טוען...","Loading...")}</div>`}
   <div class="box" style="margin-top:18px"><h2>גישה למערכת</h2><p style="margin:0">כל מי שיש לו את הקישור ואת קוד הצוות יכול להיכנס, לצפות ולערוך. כדי להחליף את הקוד, משנים את הסיסמה של משתמש הצוות ב-Supabase ומעדכנים את חברי הצוות. השם שמוזן בכניסה משמש לתיעוד הפעולות.</p></div>`;
 }
 function vHelpEN(){
@@ -1684,7 +1757,7 @@ async function connect(){
     if(hotPending&&loaded.o&&loaded.c&&loaded.g)restoreHot();
   },()=>{clearTimeout(timer);loaded[key]=true;syncMsg("החיבור נותק. רעננו את העמוד.",1);render()});
   sub("outreach",O,"o");sub("contacts",C,"c");sub("orgs",G,"g");
-  db.collection("members").onSnapshot(s=>{M.clear();s.docs.forEach(d=>M.set(d.id,d.data()));if(route==="team")render()},()=>{});
+  db.collection("members").onSnapshot(s=>{M.clear();s.docs.forEach(d=>M.set(d.id,d.data()));renderPresence();if(route==="team")render()},()=>{});
   db.collection("notes").onSnapshot(s=>{
     const live=!firstSnap.n;
     notes=s.docs.map(d=>({id:d.id,...d.data()}));
@@ -1734,6 +1807,57 @@ document.addEventListener("pointermove",e=>{const el=e.target.closest&&e.target.
 document.addEventListener("keydown",e=>{const t=e.target.tagName;if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k")||(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(t))){const q=document.getElementById("gq");if(q&&q.offsetParent){e.preventDefault();q.focus();q.select()}}});
 }
 </script>
+<style>
+/* presence and team progress */
+.pres{display:inline-flex;align-items:center;gap:8px;height:38px;padding:3px 12px 3px 5px;border-radius:999px;border:1px solid var(--line);background:var(--soft);cursor:pointer;transition:border-color .2s,box-shadow .2s}
+[dir=rtl] .pres{padding:3px 5px 3px 12px}
+.pres:hover{border-color:var(--teal);box-shadow:var(--ring)}
+.pav{display:inline-flex}
+.pav .av{width:28px;height:28px;font-size:10.5px;box-shadow:0 0 0 2px var(--panel)}
+.pav .av+.av{margin-inline-start:-8px}
+.pav .more{background:var(--line2);color:var(--ink)}
+.pl{display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1 Rubik,Assistant,sans-serif;color:var(--ink);white-space:nowrap}
+.pl i,.live i,.mav .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulseG 2.2s infinite}
+@keyframes pulseG{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+@media(max-width:1100px){.pl{display:none}.pres{padding:3px!important}}
+.tsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.tk{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r5,16px);padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.tk b{font:700 28px/1.1 Rubik,Assistant,sans-serif;color:var(--ink)}
+.tk span{font-size:13px;color:var(--mute)}
+.tk .live{position:absolute;top:18px;inset-inline-end:18px}
+.tk .live i{display:block}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r5,16px);padding:18px;display:flex;flex-direction:column;gap:14px;transition:transform .25s var(--ease,ease),box-shadow .25s}
+.mcard:hover{transform:translateY(-2px);box-shadow:0 18px 40px -22px rgba(6,12,22,.35)}
+.mcard.on{border-color:color-mix(in srgb,#22c55e 35%,var(--line))}
+.mcard.me{background:linear-gradient(160deg,color-mix(in srgb,var(--teal) 7%,var(--panel)),var(--panel) 55%)}
+.mcard header{display:flex;gap:12px;align-items:center}
+.mav{position:relative;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--c);color:#fff;font:700 15px/1 Rubik,Assistant,sans-serif}
+.mav .dot{position:absolute;bottom:-3px;inset-inline-end:-3px;width:13px;height:13px;border:2.5px solid var(--panel);display:none}
+.mcard.on .mav .dot{display:block}
+.mh h3{font-size:16px}.mh h3 small{font-weight:500;color:var(--mute);font-size:12px}
+.mh p{margin:1px 0 3px;font-size:12.5px;color:var(--mute)}
+.mst{font-size:12.5px;color:var(--mute)}.mst b{color:#16a34a;font-weight:700}
+.mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mstats div{background:var(--soft);border-radius:10px;padding:8px 6px;text-align:center;display:flex;flex-direction:column}
+.mstats b{font:700 19px/1.15 Rubik,Assistant,sans-serif}
+.mstats span{font-size:11.5px;color:var(--mute)}
+.mstats .bad b{color:light-dark(#c0392b,#f07167)}
+.mbar{display:flex;gap:2px;height:7px;border-radius:99px;overflow:hidden;background:var(--soft)}
+.mbar i{display:block;height:100%}.mbar .none{flex:1;background:var(--soft)}
+.mweek{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.spark{display:flex;gap:5px;align-items:flex-end;height:46px}
+.spark span{display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end;width:14px}
+.spark i{display:block;width:100%;min-height:3px;border-radius:4px;background:linear-gradient(180deg,var(--teal),color-mix(in srgb,var(--teal) 55%,#2563eb))}
+.spark i.z{background:var(--line2)}
+.spark em{font-style:normal;font-size:10px;color:var(--mute);line-height:1}
+.mwk{text-align:end;display:flex;flex-direction:column}
+.mwk b{font:700 22px/1 Rubik,Assistant,sans-serif}.mwk span{font-size:12px;color:var(--mute)}
+.mlast{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+.mlast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mlast small{color:var(--mute);white-space:nowrap;flex:none}
+.mgo{width:100%;justify-content:center}
+</style>
 <style>
 /* language switch */
 .lng{display:inline-flex;align-items:center;gap:2px;height:38px;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font:700 12px/1 Rubik,Assistant,sans-serif;letter-spacing:.04em;cursor:pointer;transition:border-color .2s,box-shadow .2s}
