@@ -1,11 +1,13 @@
 {
- "v": "2026.12.27.11",
+ "v": "2026.12.27.92",
  "notes": [
-  "בפס העליון רואים מי מחובר עכשיו.",
-  "עמוד צוות חדש עם ההתקדמות של כל אחד: פניות, פגישות, אישורים ופעולות השבוע."
+  "Harvard Innovation Lab עודכנה: ענו ומעוניינים, מחכים לתיאום פגישה. נוספה פנייה לא רשמית ל-MIT.",
+  "רואים מי מחובר עכשיו בפס העליון, ויש עמוד צוות עם ההתקדמות של כל אחד.",
+  "אפשר לעבור בין עברית לאנגלית בכפתור EN / עב."
  ],
  "notes_en": [
-  "The top bar shows who is online now.",
-  "New team page with each person's progress: outreach, meetings, confirmations and this week's actions."
+  "Harvard Innovation Lab updated: they replied and are interested, waiting to schedule a meeting. Informal outreach to MIT added.",
+  "See who is online in the top bar, plus a team page with everyone's progress.",
+  "Switch between Hebrew and English with the EN / עב button."
  ]
 }

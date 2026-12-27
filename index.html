@@ -745,9 +745,9 @@ const typTag=t=>`<span class="typ ${(t||"רשמית")==="לא רשמית"?"i":"f
 const priTag=p=>p?`<span class="pri ${p==="גבוהה"?"h":p==="נמוכה"?"l":"m"}">${esc(p)}</span>`:"";
 
 // ---------- version notice ----------
-const APP_VERSION="2026.12.27.11";
-const WHATS_NEW=["בפס העליון רואים מי מחובר עכשיו למערכת. לחיצה פותחת את עמוד הצוות.","עמוד הצוות חדש: לכל אחד כרטיס עם מצב החיבור, הפניות הפעילות, הפגישות, מה שאושר, מעקבים באיחור והפעולות שלו השבוע.","מכל כרטיס אפשר לקפוץ ישר לפניות של אותו חבר צוות."];
-const WHATS_NEW_EN=["The top bar now shows who is online. Click it to open the team page.","New team page: each person has a card with online status, active outreach, meetings, confirmed partnerships, overdue follow-ups and their actions this week.","From each card you can jump straight to that teammate's outreach."];
+const APP_VERSION="2026.12.27.92";
+const WHATS_NEW=["בפס העליון רואים מי מחובר עכשיו. לחיצה פותחת את עמוד הצוות, עם כרטיס התקדמות לכל אחד: פניות פעילות, פגישות, אישורים, איחורים ופעולות השבוע.","אפשר לעבור בין עברית לאנגלית בכפתור EN / עב בפס העליון. באנגלית כל העיצוב מתהפך משמאל לימין.","עודכנו הפניות ל-Harvard Innovation Lab ול-MIT."];
+const WHATS_NEW_EN=["The top bar shows who is online. Click it for the team page, with a progress card for each person: active outreach, meetings, confirmations, overdue items and this week's actions.","Switch between Hebrew and English with the EN / עב button. In English the layout flips to left-to-right.","Outreach to Harvard Innovation Lab and MIT was updated."];
 // ---------- state ----------
 let me=ls.get("t2c_name")||"",myTeam=ls.get("t2c_team")||"",uid=null;
 let db=null,downloads=null,userCap=null;
@@ -1458,8 +1458,9 @@ function hideModal(){$("modal").hidden=true}
 let updShown=false;
 function checkVersion(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>onVersion(String(j.v||""),window.T2C_LANG==="en"&&j.notes_en?j.notes_en:j.notes)).catch(()=>{})}
 setInterval(checkVersion,60000);addEventListener("visibilitychange",()=>{if(!document.hidden)checkVersion()});setTimeout(checkVersion,4000);
+function vcmp(a,b){const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0}
 function onVersion(v,notes){
-  if(!v||v<=APP_VERSION||updShown)return;
+  if(!v||vcmp(v,APP_VERSION)<=0||updShown)return;
   updShown=true;
   const list=Array.isArray(notes)?notes:notes?[notes]:[];
   showModal({icon:"🚀",title:"יש עדכון חדש למערכת",body:`<p style="margin:0">כדי לקבל את הגרסה החדשה צריך לרענן את העמוד. מה שכבר נשמר במערכת לא ייפגע.</p>${list.length?`<ul>${list.map(x=>`<li>${esc(String(x))}</li>`).join("")}</ul>`:""}`,ok:"אישור ורענון",onOk:()=>{try{location.replace(location.pathname+"?v="+encodeURIComponent(v)+location.hash)}catch(e){}setTimeout(()=>{$("mBody").insertAdjacentHTML("beforeend",'<p style="margin:12px 0 0;color:var(--warn)">אם העמוד לא התרענן, סגרו אותו ופתחו מחדש.</p>')},1500)}});
