@@ -485,7 +485,7 @@ const typTag=t=>`<span class="typ ${(t||"רשמית")==="לא רשמית"?"i":"f
 const priTag=p=>p?`<span class="pri ${p==="גבוהה"?"h":p==="נמוכה"?"l":"m"}">${esc(p)}</span>`:"";
 
 // ---------- version notice ----------
-const APP_VERSION="2026.12.27.3";
+const APP_VERSION="2026.12.27.4";
 const WHATS_NEW=["לכל פנייה נוספו מועד פגישה (תאריך ושעה) ופלטפורמה: Google Meet, Zoom, Teams, פגישה פרונטלית או טלפון.","בלוח הבקרה נוספה רשימת \"פגישות קרובות\"."];
 // ---------- state ----------
 let me=ls.get("t2c_name")||"",myTeam=ls.get("t2c_team")||"",uid=null;
@@ -1341,6 +1341,28 @@ $("aiNew").addEventListener("click",()=>{chat=[];renderAI()});
 
 // ---------- data ----------
 let connected=false;
+// import records that Claude prepared in seed.json, once per batch
+async function importSeed(){
+  let seed;
+  try{const r=await fetch("seed.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;seed=await r.json()}catch(e){return}
+  if(!seed||!seed.id||!Array.isArray(seed.records))return;
+  const metaRef=db.doc("meta/seeds");
+  const meta=await metaRef.get();
+  const done=meta.exists?(meta.data().applied||[]):[];
+  if(done.includes(seed.id))return;
+  const now=Date.now();let added=0;
+  try{
+    for(const r of seed.records){
+      if(!r||!r.col||!r.id||!r.data)continue;
+      const ref=db.doc(r.col+"/"+r.id);
+      if((await ref.get()).exists)continue;
+      const extra=r.col==="notes"||r.col==="activity"?{at:now+added}:{createdAt:now,updatedAt:now,updatedBy:r.data.createdBy||""};
+      await ref.set({...r.data,...extra});added++;
+    }
+    await metaRef.set({applied:[...done,seed.id]});
+    if(added)toast(seed.message||"נוספו רשומות חדשות למערכת");
+  }catch(e){failed(e)}
+}
 // shrink a picture and turn it into text that can be sent to the assistant
 async function imgB64(blob){
   const url=URL.createObjectURL(blob);
@@ -1371,7 +1393,7 @@ async function connect(){
     }};
   }
   downloads={save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data]);const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return {status:"saved"}}};
-  setTimeout(()=>{T2C_STORE.start().then(()=>{registerMember();if(T2C_STORE.mode==="demo"){clearTimeout(timer);syncMsg("מצב הדגמה: הנתונים נשמרים רק בדפדפן הזה",1)}}).catch(()=>{clearTimeout(timer);syncMsg("לא ניתן להתחבר לנתונים. בדקו את החיבור לאינטרנט ורעננו.",1);loaded={o:true,c:true,g:true};render()})},0);
+  setTimeout(()=>{T2C_STORE.start().then(()=>{registerMember();importSeed();if(T2C_STORE.mode==="demo"){clearTimeout(timer);syncMsg("מצב הדגמה: הנתונים נשמרים רק בדפדפן הזה",1)}}).catch(()=>{clearTimeout(timer);syncMsg("לא ניתן להתחבר לנתונים. בדקו את החיבור לאינטרנט ורעננו.",1);loaded={o:true,c:true,g:true};render()})},0);
   const sub=(col,map,key,label)=>db.collection(col).onSnapshot(snap=>{
     const live=!firstSnap[key];
     for(const ch of snap.docChanges()){
