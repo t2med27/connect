@@ -478,12 +478,15 @@ const ICON={inbox:'<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/
 const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 const emptyState=(title,text,act,label)=>`<div class="es">${svgI("net")}<b>${title}</b>${text}${act?`<div><button class="btn pri" data-act="${act}" type="button">${label}</button></div>`:""}</div>`;
 const NET='<svg class="net" viewBox="0 0 560 360" aria-hidden="true"><g stroke="#34c9b9" stroke-opacity=".35" stroke-width="1.4" fill="none"><path d="M60 300L170 210L300 250L420 140L520 190M170 210L230 90L360 70L420 140M300 250L360 70M230 90L120 120L60 300M420 140L470 40"/></g><g fill="#0b1f33" stroke="#34c9b9" stroke-width="2"><circle cx="60" cy="300" r="7"/><circle cx="170" cy="210" r="10"/><circle cx="300" cy="250" r="8"/><circle cx="420" cy="140" r="12"/><circle cx="520" cy="190" r="6"/><circle cx="230" cy="90" r="7"/><circle cx="360" cy="70" r="9"/><circle cx="120" cy="120" r="5"/><circle cx="470" cy="40" r="6"/></g></svg>';
+const PLATS=["Google Meet","Zoom","Teams","פגישה פרונטלית","טלפון"];
+const meetTxt=o=>{if(!o.meetAt)return"";const d=new Date(o.meetAt);if(isNaN(d))return"";return `${dStr(d.getTime())}, ${pad(d.getHours())}:${pad(d.getMinutes())}${o.meetVia?" · "+o.meetVia:""}`};
+const meetSoon=o=>o.meetAt&&!o.archived&&new Date(o.meetAt).getTime()>=Date.now()-3600000;
 const typTag=t=>`<span class="typ ${(t||"רשמית")==="לא רשמית"?"i":"f"}">${esc(t||"רשמית")}</span>`;
 const priTag=p=>p?`<span class="pri ${p==="גבוהה"?"h":p==="נמוכה"?"l":"m"}">${esc(p)}</span>`:"";
 
 // ---------- version notice ----------
-const APP_VERSION="2026.12.27.2";
-const WHATS_NEW=["עוזר AI בפינת המסך: אפשר לשאול אותו על הפניות, להדביק טקסט או לצרף PDF, Word או תמונה, והוא יסדר את המידע.","כל מה שהעוזר מוצא נכנס למערכת בלחיצה אחת על \"הוספת הכול\"."];
+const APP_VERSION="2026.12.27.3";
+const WHATS_NEW=["לכל פנייה נוספו מועד פגישה (תאריך ושעה) ופלטפורמה: Google Meet, Zoom, Teams, פגישה פרונטלית או טלפון.","בלוח הבקרה נוספה רשימת \"פגישות קרובות\"."];
 // ---------- state ----------
 let me=ls.get("t2c_name")||"",myTeam=ls.get("t2c_team")||"",uid=null;
 let db=null,downloads=null,userCap=null;
@@ -607,6 +610,7 @@ function vDash(){
     <div class="box"><h2>דורש טיפול</h2>${attn.length?attn.map(({o,why})=>`<button class="li" data-open="o:${esc(o.id)}" type="button"><span class="x"><span class="t">${esc(o.title)}</span><div class="sub">${esc(orgName(o.orgId))} · ${esc(why)}</div></span>${o.owner?av(o.owner,1):""}</button>`).join(""):`<div class="empty">אין פניות באיחור או פניות שנתקעו.</div>`}</div>
     <div class="box"><h2>התפלגות פניות פעילות לפי תחום</h2>${byCat.length?byCat.map(x=>`<button class="hb" data-go="outreach" data-f='${esc(JSON.stringify({cat:x.c}))}' type="button"><span>${esc(x.c)}</span><span class="tr"><i style="width:${x.n/mx(byCat)*100}%;--c:var(--teal)"></i></span><b>${x.n}</b></button>`).join(""):`<div class="empty">עדיין אין נתונים.</div>`}</div>
   </div><div>
+    <div class="box"><h2>פגישות קרובות</h2>${(()=>{const ms=[...O.values()].filter(meetSoon).sort((a,b)=>String(a.meetAt).localeCompare(String(b.meetAt))).slice(0,6);return ms.length?ms.map(o=>`<button class="li" data-open="o:${esc(o.id)}" type="button"><span class="x"><span class="t">${esc(orgName(o.orgId)||o.title)}</span><div class="sub">${esc(meetTxt(o))}</div></span>${o.owner?av(o.owner,1):""}</button>`).join(""):`<div class="empty">אין פגישות מתוכננות.</div>`})()}</div>
     <div class="box"><h2>הפעולות הבאות שלי<a href="#mine">למרחב שלי</a></h2>${myNext.length?myNext.map(o=>`<button class="li" data-open="o:${esc(o.id)}" type="button"><span class="x"><span class="t">${esc(o.next||o.title)}</span><div class="sub">${esc(o.title)}${o.followUp?` · עד ${dStr(o.followUp)}`:""}</div></span>${isOverdue(o)?'<span class="flag">באיחור</span>':""}</button>`).join(""):`<div class="empty">אין לך פניות פעילות.</div>`}</div>
     <div class="box"><h2>לפי אחראי</h2>${owners.length?owners.map(x=>`<button class="hb" data-go="outreach" data-f='${esc(JSON.stringify({owner:x.n}))}' type="button"><span>${who(x.n)}</span><span class="tr"><i style="width:${x.k/mx(owners)*100}%;--c:var(--navy)"></i></span><b>${x.k}</b></button>`).join(""):`<div class="empty">עדיין אין נתונים.</div>`}</div>
     <div class="box"><h2>פעילות אחרונה<a href="#activity">הכול</a></h2>${actList(acts.slice(0,7))}</div>
@@ -623,7 +627,7 @@ function outRows(list){
     return `<tr data-open="o:${esc(o.id)}" tabindex="0"><td><span class="tt">${esc(o.title)}</span>${fresh?'<span class="flag" style="color:var(--teal)">חדש</span>':""}${o.archived?'<span class="flag" style="color:var(--mute)">בארכיון</span>':""}<div class="sub">${typTag(o.type)}${esc(o.channel||"")}</div></td>
     <td>${esc(orgName(o.orgId))}<div class="sub">${esc(conName(o.contactId))}</div></td>
     <td>${esc(o.cat||"")}<div class="sub">${esc(o.behalf||"")}</div></td>
-    <td>${pill(o.status)}${isOverdue(o)?'<div><span class="flag" style="margin:4px 0 0">מעקב באיחור</span></div>':""}</td>
+    <td>${pill(o.status)}${meetTxt(o)?`<div class="sub" style="margin-top:4px">פגישה: ${esc(meetTxt(o))}</div>`:""}${isOverdue(o)?'<div><span class="flag" style="margin:4px 0 0">מעקב באיחור</span></div>':""}</td>
     <td>${priTag(o.pri)}</td>
     <td>${esc(o.next||"")}${o.followUp?`<div class="sub">עד ${dStr(o.followUp)}</div>`:""}</td>
     <td>${who(o.owner)}</td>
@@ -659,7 +663,7 @@ function vOut(){
 function vPipe(){
   const list=applyFilt([...O.values()]).filter(o=>!o.archived);
   return `<div class="ph"><div><h1>לוח שלבים</h1><p>גררו כרטיס לעמודה אחרת כדי לשנות את הסטטוס</p></div><span style="display:flex;gap:8px;flex-wrap:wrap">${viewSeg("k")}<button class="btn pri" data-act="newOut" type="button">+ פנייה חדשה</button></span></div>${typeTabs()}${filterBar()}
-  <div class="kb">${ST.map(s=>{const cs=list.filter(o=>o.status===s.n);return `<div class="col" data-col="${esc(s.n)}"><h3>${pill(s.n)}<span>${cs.length}</span></h3>${cs.map(o=>`<div class="card" draggable="true" data-drag="${esc(o.id)}" data-open="o:${esc(o.id)}" tabindex="0"><div class="tt">${esc(o.title)}</div><div class="sub">${typTag(o.type)}${esc(orgName(o.orgId))}</div><div class="foot"><span>${priTag(o.pri)}${isOverdue(o)?'<span class="flag">באיחור</span>':""}</span>${o.owner?av(o.owner,1):""}</div></div>`).join("")}</div>`}).join("")}</div>`;
+  <div class="kb">${ST.map(s=>{const cs=list.filter(o=>o.status===s.n);return `<div class="col" data-col="${esc(s.n)}"><h3>${pill(s.n)}<span>${cs.length}</span></h3>${cs.map(o=>`<div class="card" draggable="true" data-drag="${esc(o.id)}" data-open="o:${esc(o.id)}" tabindex="0"><div class="tt">${esc(o.title)}</div><div class="sub">${typTag(o.type)}${esc(orgName(o.orgId))}</div>${meetTxt(o)?`<div class="sub">פגישה: ${esc(meetTxt(o))}</div>`:""}<div class="foot"><span>${priTag(o.pri)}${isOverdue(o)?'<span class="flag">באיחור</span>':""}</span>${o.owner?av(o.owner,1):""}</div></div>`).join("")}</div>`}).join("")}</div>`;
 }
 function vFollow(){
   const all=[...O.values()].filter(isActive);
@@ -819,6 +823,8 @@ function drawOut(id,preset){
     ${fld("oType","סוג הפנייה",sel("oType",TYPES,o.type))}
     ${fld("oNext","הפעולה הבאה",inp("oNext",o.next,'placeholder="למשל: לשלוח מצגת"'))}
     ${fld("oFollow","תאריך מעקב",inp("oFollow",o.followUp,'type="date"'))}
+    ${fld("oMeet","מועד פגישה",inp("oMeet",o.meetAt,'type="datetime-local"'))}
+    ${fld("oPlat","פלטפורמת הפגישה",sel("oPlat",PLATS,o.meetVia,"לא צוין"))}
     <details class="more"${id?" open":""}><summary>פרטים נוספים</summary><div class="fg">
       ${fld("oPri","עדיפות",sel("oPri",PRIS,o.pri))}
       ${fld("oStage","שלב הקשר",sel("oStage",STAGES,o.stage))}
@@ -1043,7 +1049,7 @@ $("drawer").addEventListener("submit",async e=>{
       if(!drawer.id&&drawer.dup.hits&&!(drawer.dup.reason||"").trim()){toast("יש קשר פעיל קיים. הצטרפו לפנייה הקיימת, או כתבו סיבה לפנייה נפרדת.");$("dupReason")?.focus();btn.disabled=false;return}
       const orgId=await ensureOrg(v("oOrg"));
       const contactId=await ensureCon(v("oCon"),orgId);
-      const d={title:v("oTitle"),orgId:orgId||"",contactId:contactId||"",status:v("oStatus"),owner:v("oOwner"),cat:v("oCat"),type:v("oType"),next:v("oNext"),followUp:v("oFollow"),pri:v("oPri"),stage:v("oStage"),channel:v("oChannel"),behalf:v("oBehalf"),firstDate:v("oFirst"),lastDate:v("oLast"),collab:v("oCollab"),summary:v("oSummary"),links:v("oLinks")};
+      const d={title:v("oTitle"),orgId:orgId||"",contactId:contactId||"",status:v("oStatus"),owner:v("oOwner"),cat:v("oCat"),type:v("oType"),next:v("oNext"),followUp:v("oFollow"),pri:v("oPri"),stage:v("oStage"),channel:v("oChannel"),behalf:v("oBehalf"),firstDate:v("oFirst"),lastDate:v("oLast"),collab:v("oCollab"),summary:v("oSummary"),links:v("oLinks"),meetAt:v("oMeet"),meetVia:v("oPlat")};
       if(!d.title){btn.disabled=false;return}
       if(drawer.id){
         const old=O.get(drawer.id);
@@ -1052,6 +1058,7 @@ $("drawer").addEventListener("submit",async e=>{
           await db.doc("outreach/"+drawer.id).update({...d,...stamp()});
           if(old.status!==d.status){await addNote("o",drawer.id,"status",`הסטטוס שונה מ"${old.status}" ל"${d.status}"`);logAct(`"${d.title}" הועברה לסטטוס "${d.status}"`,"o",drawer.id)}
           if(old.owner!==d.owner){await addNote("o",drawer.id,"system",`האחריות הועברה מ${old.owner||"ללא אחראי"} אל ${d.owner}`);logAct(`האחריות על "${d.title}" הועברה אל ${d.owner}`,"o",drawer.id)}
+          if((old.meetAt||"")!==d.meetAt&&d.meetAt){await addNote("o",drawer.id,"system",`נקבעה פגישה: ${meetTxt(d)}`);logAct(`נקבעה פגישה בנושא "${d.title}": ${meetTxt(d)}`,"o",drawer.id)}
           if((old.followUp||"")!==d.followUp&&d.followUp)await addNote("o",drawer.id,"system",`תאריך המעקב נקבע ל-${dStr(d.followUp)}`);
           if(old.status===d.status&&old.owner===d.owner)logAct(`עדכון בפנייה "${d.title}"`,"o",drawer.id);
         }
@@ -1083,7 +1090,7 @@ $("drawer").addEventListener("submit",async e=>{
 $("exportBtn").addEventListener("click",async()=>{
   if(!window.XLSX){toast("רכיב האקסל לא נטען. רעננו ונסו שוב.");return}
   if(!downloads){toast("הורדת קבצים אינה זמינה בתצוגה הזו.");return}
-  const so=[...O.values()].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(o=>({"נושא הפנייה":o.title,"ארגון":orgName(o.orgId),"איש קשר":conName(o.contactId),"סטטוס":o.status,"תחום":o.cat,"סוג":o.type,"שלב הקשר":o.stage,"ערוץ":o.channel,"בשם":o.behalf,"עדיפות":o.pri,"אחראי":o.owner,"שותפים":o.collab,"הפעולה הבאה":o.next,"תאריך מעקב":dStr(o.followUp),"פנייה ראשונה":dStr(o.firstDate),"אינטראקציה אחרונה":dStr(o.lastDate),"סיכום":o.summary,"קישורים":o.links,"בארכיון":o.archived?"כן":"","נוצרה על ידי":o.createdBy,"תאריך יצירה":o.createdAt?tStr(o.createdAt):"","עודכנה על ידי":o.updatedBy,"עדכון אחרון":o.updatedAt?tStr(o.updatedAt):""}));
+  const so=[...O.values()].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(o=>({"נושא הפנייה":o.title,"ארגון":orgName(o.orgId),"איש קשר":conName(o.contactId),"סטטוס":o.status,"תחום":o.cat,"סוג":o.type,"שלב הקשר":o.stage,"ערוץ":o.channel,"בשם":o.behalf,"עדיפות":o.pri,"אחראי":o.owner,"שותפים":o.collab,"הפעולה הבאה":o.next,"תאריך מעקב":dStr(o.followUp),"מועד פגישה":meetTxt(o),"פנייה ראשונה":dStr(o.firstDate),"אינטראקציה אחרונה":dStr(o.lastDate),"סיכום":o.summary,"קישורים":o.links,"בארכיון":o.archived?"כן":"","נוצרה על ידי":o.createdBy,"תאריך יצירה":o.createdAt?tStr(o.createdAt):"","עודכנה על ידי":o.updatedBy,"עדכון אחרון":o.updatedAt?tStr(o.updatedAt):""}));
   const sc=[...C.values()].map(c=>({"שם":c.name,"תפקיד":c.position,"ארגון":orgName(c.orgId),"מייל":c.email,"טלפון":c.phone,"LinkedIn":c.linkedin,"מדינה":c.country,"עיר":c.city,"מומחיות":c.expertise,"אחראי הקשר":c.relOwner,"מי הכיר":c.introducedBy,"מי מכיר":c.knownBy,"מקור":c.source,"מהדורה":c.edition}));
   const sg=[...G.values()].map(g=>({"ארגון":g.name,"סוג":g.type,"תעשייה":g.industry,"מדינה":g.country,"עיר":g.city,"אתר":g.website,"חשיבות":g.importance,"שיתופי פעולה קודמים":g.previous,"הזדמנויות":g.opportunities}));
   const sn=notes.slice().sort((a,b)=>a.at-b.at).map(n=>({"שייך ל":n.targetType==="o"?"פנייה":n.targetType==="c"?"איש קשר":"ארגון","שם":n.targetType==="o"?O.get(n.targetId)?.title:n.targetType==="c"?conName(n.targetId):orgName(n.targetId),"סוג":(NOTEKINDS[n.kind]||NOTEKINDS.note).n,"תוכן":n.text,"נכתב על ידי":n.by,"תאריך":tStr(n.at)}));
@@ -1131,7 +1138,7 @@ const AI_SUGG=["מה דורש טיפול השבוע?","סכם את מצב הפנ
 function vAI(){
   const msgs=[{role:"assistant",text:AI_HELLO},...chat];
   const lbl={org:"ארגון חדש",contact:"איש קשר חדש",outreach:"פנייה חדשה",note:"רישום בציר הזמן",update:"עדכון בפנייה קיימת"};
-  const F={name:"שם",type:"סוג",industry:"תעשייה",country:"מדינה",city:"עיר",website:"אתר",position:"תפקיד",org:"ארגון",email:"מייל",phone:"טלפון",linkedin:"LinkedIn",expertise:"מומחיות",title:"נושא",contact:"איש קשר",cat:"תחום",status:"סטטוס",next:"הפעולה הבאה",followUp:"תאריך מעקב",summary:"סיכום",channel:"ערוץ",pri:"עדיפות",text:"תוכן",kind:"סוג רישום",target:"שייך ל"};
+  const F={meetAt:"מועד פגישה",meetVia:"פלטפורמה",name:"שם",type:"סוג",industry:"תעשייה",country:"מדינה",city:"עיר",website:"אתר",position:"תפקיד",org:"ארגון",email:"מייל",phone:"טלפון",linkedin:"LinkedIn",expertise:"מומחיות",title:"נושא",contact:"איש קשר",cat:"תחום",status:"סטטוס",next:"הפעולה הבאה",followUp:"תאריך מעקב",summary:"סיכום",channel:"ערוץ",pri:"עדיפות",text:"תוכן",kind:"סוג רישום",target:"שייך ל"};
   const actCard=(a,mi,ai)=>{const d={...a.data};if(a.kind==="note"||a.kind==="update")d.target=aiTargetLabel(a.target);if(d.kind)d.kind=d.kind==="interaction"?"תיעוד אינטראקציה":"הערה";if(d.followUp)d.followUp=dStr(d.followUp);
     const rows=Object.entries(d).filter(([k,v])=>F[k]&&v).map(([k,v])=>`<dt>${F[k]}</dt><dd>${esc(v)}</dd>`).join("");
     return `<div class="act${a.done?" done":""}"><div class="hd"><span class="kd">${lbl[a.kind]||"פעולה"}${a.done?` · ${a.done==="skip"?"דולג":"נוסף למערכת"}`:""}</span>${a.done?"":`<span style="display:flex;gap:6px"><button class="btn pri" type="button" data-ai="ok" data-mi="${mi}" data-ai2="${ai}">הוספה</button><button class="btn" type="button" data-ai="skip" data-mi="${mi}" data-ai2="${ai}">דילוג</button></span>`}</div><dl>${rows}</dl>${a.warn&&!a.done?`<div class="warn">${esc(a.warn)}</div>`:""}</div>`};
@@ -1199,9 +1206,10 @@ function aiRules(){
 סוגי הפעולות האפשריים:
 {"kind":"org","data":{"name":"","type":"","industry":"","country":"","city":"","website":""}}
 {"kind":"contact","data":{"name":"","position":"","org":"שם הארגון","email":"","phone":"","linkedin":"","country":"","city":"","expertise":""}}
-{"kind":"outreach","data":{"title":"","org":"שם הארגון","contact":"שם איש הקשר","type":"רשמית","cat":"","status":"","channel":"","pri":"","next":"","followUp":"","summary":""}}
+{"kind":"outreach","data":{"title":"","org":"שם הארגון","contact":"שם איש הקשר","type":"רשמית","cat":"","status":"","channel":"","pri":"","next":"","followUp":"","meetAt":"YYYY-MM-DDTHH:MM","meetVia":"","summary":""}}
 {"kind":"note","target":{"id":"id של פנייה, ארגון או איש קשר קיימים"},"data":{"kind":"note או interaction","text":""}}
-{"kind":"update","target":{"id":"id של פנייה קיימת"},"data":{"status":"","next":"","followUp":"","pri":""}}
+{"kind":"update","target":{"id":"id של פנייה קיימת"},"data":{"status":"","next":"","followUp":"","pri":"","meetAt":"YYYY-MM-DDTHH:MM","meetVia":""}}
+פלטפורמות פגישה אפשריות: ${PLATS.join(", ")}
 
 הנתונים הנוכחיים במערכת (JSON):
 ${aiSnapshot()}`;
@@ -1280,7 +1288,7 @@ async function aiRun(a){
   if(a.kind==="outreach"){
     const orgId=await aiOrg(d.org),contactId=await aiCon(d.contact,orgId);
     const ref=db.collection("outreach").doc();
-    await ref.set({title:d.title||"פנייה ללא נושא",orgId,contactId,status:pickV(d.status,ST.map(s=>s.n),ST[0].n),owner:me,cat:pickV(d.cat,CATS,"אחר"),type:pickV(d.type,TYPES,"רשמית"),next:d.next||"",followUp:isoOk(d.followUp),pri:pickV(d.pri,PRIS,"בינונית"),stage:"פנייה ראשונית",channel:pickV(d.channel,CHANNELS,""),behalf:myTeam==="מרכז היזמות"?"מרכז היזמות":"צוות T2MED27",firstDate:todayISO(),lastDate:"",collab:"",summary:d.summary||"",links:"",archived:false,createdBy:me,createdUid:uid||null,createdAt:Date.now(),...stamp()});
+    await ref.set({title:d.title||"פנייה ללא נושא",orgId,contactId,status:pickV(d.status,ST.map(s=>s.n),ST[0].n),owner:me,cat:pickV(d.cat,CATS,"אחר"),type:pickV(d.type,TYPES,"רשמית"),next:d.next||"",followUp:isoOk(d.followUp),pri:pickV(d.pri,PRIS,"בינונית"),stage:"פנייה ראשונית",channel:pickV(d.channel,CHANNELS,""),behalf:myTeam==="מרכז היזמות"?"מרכז היזמות":"צוות T2MED27",firstDate:todayISO(),lastDate:"",collab:"",summary:d.summary||"",links:"",meetAt:/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(d.meetAt||"")?d.meetAt.slice(0,16):"",meetVia:pickV(d.meetVia,PLATS,""),archived:false,createdBy:me,createdUid:uid||null,createdAt:Date.now(),...stamp()});
     await addNote("o",ref.id,"system",`הפנייה נוצרה באמצעות העוזר על ידי ${me}`);
     logAct(`פנייה חדשה: "${d.title}" (באמצעות העוזר)`,"o",ref.id);return;
   }
@@ -1297,7 +1305,7 @@ async function aiRun(a){
     const o=O.get(id);if(!o)throw {code:"no_target"};
     const upd={};
     if(d.status&&ST.some(s=>s.n===d.status)&&d.status!==o.status)upd.status=d.status;
-    if(d.next)upd.next=d.next;if(isoOk(d.followUp))upd.followUp=d.followUp;if(PRIS.includes(d.pri))upd.pri=d.pri;
+    if(d.next)upd.next=d.next;if(isoOk(d.followUp))upd.followUp=d.followUp;if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(d.meetAt||""))upd.meetAt=d.meetAt.slice(0,16);if(PLATS.includes(d.meetVia))upd.meetVia=d.meetVia;if(PRIS.includes(d.pri))upd.pri=d.pri;
     if(!Object.keys(upd).length)return;
     await db.doc("outreach/"+id).update({...upd,...stamp()});
     if(upd.status){await addNote("o",id,"status",`הסטטוס שונה מ"${o.status}" ל"${upd.status}" (באמצעות העוזר)`)}
