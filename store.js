@@ -1,13 +1,17 @@
 // T2MED Connect - storage layer
-// Works in two modes:
-// 1. Supabase mode: when config.js has a Supabase address and key. Data is shared by the whole team.
-// 2. Demo mode: when config.js is empty. Data is kept only in this browser, for trying the system.
+// Works in three modes:
+// 1. Google Sheets mode: when config.js has a sheetsUrl. Data is kept in a Google Sheet in the owner's Drive.
+// 2. Supabase mode: when config.js has a Supabase address and key. Data is shared by the whole team.
+// 3. Demo mode: when config.js is empty. Data is kept only in this browser, for trying the system.
 // The app talks to this file only, through a small set of functions (collection, doc, onSnapshot, set, update, delete).
 (function () {
   "use strict";
 
   const cfg = window.T2C_CONFIG || {};
-  const useSupabase = !!(cfg.supabaseUrl && cfg.supabaseKey && window.supabase);
+  const useSheets = !!cfg.sheetsUrl;                                                   // Google Sheet server address is set
+  const useSupabase = !useSheets && !!(cfg.supabaseUrl && cfg.supabaseKey && window.supabase);
+  const shared = useSheets || useSupabase;                                             // true when data is shared by the team
+  const CODE_KEY = "t2c_code";                                                         // where the team code is remembered in this browser
   const TABLE = "records";
   const LOCAL_KEY = "t2c_demo_db";
 
@@ -84,10 +88,60 @@
     }, 60000);
   }
 
+  // ---------- Google Sheets ----------
+  let sheetsTs = 0;                                   // server time of the last changes we received
+  async function sheets(body, signal) {
+    const code = (() => { try { return localStorage.getItem(CODE_KEY) || ""; } catch (e) { return ""; } })();
+    let res;
+    try {
+      // text/plain keeps this a simple request, so the browser sends it straight to Google
+      res = await fetch(cfg.sheetsUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ code, ...body }), signal, redirect: "follow" });
+    } catch (e) {
+      if (e && e.name === "AbortError") throw { code: "cancelled" };
+      throw { code: "unavailable", message: "network" };
+    }
+    let out = {};
+    try { out = await res.json(); } catch (e) { throw { code: "unavailable", message: "bad answer" }; }
+    if (out.error === "unauthorized") throw { code: "invalid_argument", message: "unauthorized" };
+    if (out.error) throw { code: out.error, message: out.error };
+    return out;
+  }
+  function applyRows(rows) {
+    const touched = new Set();
+    for (const r of rows || []) {
+      const m = colMap(r.c);
+      if (r.del) m.delete(r.i); else m.set(r.i, freeze(r.d || {}));
+      touched.add(r.c);
+    }
+    for (const c of touched) notify(c, false);       // redraw only what changed
+  }
+  async function sheetsLoad() {
+    const out = await sheets({ a: "all" });
+    for (const m of cache.values()) m.clear();
+    applyRows(out.rows);
+    sheetsTs = out.now || Date.now();
+  }
+  async function sheetsPoll() {
+    try {
+      const out = await sheets({ a: "since", ts: sheetsTs - 3000 });   // a few seconds of overlap, so nothing is missed
+      applyRows(out.rows);
+      sheetsTs = out.now || sheetsTs;
+    } catch (e) { /* offline for a moment: try again next time */ }
+  }
+  function sheetsLoop() {
+    let busy = false;
+    const tick = async () => { if (busy) return; busy = true; await sheetsPoll(); busy = false; };
+    setInterval(() => { if (!document.hidden) tick(); }, 8000);       // every 8 seconds while the page is on screen
+    setInterval(() => { if (document.hidden) tick(); }, 60000);       // once a minute in a background tab
+    addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+    setInterval(async () => { try { await sheetsLoad(); notifyAll(); } catch (e) {} }, 600000);   // full reload every 10 minutes
+  }
+
   // ---------- writes ----------
   async function write(col, id, data) {
     colMap(col).set(id, freeze(data));
     notify(col, true);
+    if (useSheets) { await sheets({ a: "put", col, id, data }); return; }
     if (!useSupabase) { localSave(); return; }
     const { error } = await client.from(TABLE).upsert({ collection: col, id, data, updated_at: new Date().toISOString() });
     if (error) throw toErr(error);
@@ -95,6 +149,7 @@
   async function remove(col, id) {
     colMap(col).delete(id);
     notify(col, true);
+    if (useSheets) { await sheets({ a: "del", col, id }); return; }
     if (!useSupabase) { localSave(); return; }
     const { error } = await client.from(TABLE).delete().eq("collection", col).eq("id", id);
     if (error) throw toErr(error);
@@ -162,7 +217,10 @@
 
   // ---------- sign in and start ----------
   async function start() {
-    if (useSupabase) {
+    if (useSheets) {
+      await sheetsLoad();
+      sheetsLoop();
+    } else if (useSupabase) {
       await loadAll();
       subscribeRealtime();
     } else {
@@ -175,9 +233,10 @@
   }
 
   window.T2C_STORE = {
-    mode: useSupabase ? "supabase" : "demo",
+    mode: useSheets ? "sheets" : useSupabase ? "supabase" : "demo",
     db,
     async init() {
+      if (useSheets) { try { return !!localStorage.getItem(CODE_KEY); } catch (e) { return false; } }
       if (useSupabase) {
         client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true } });
         const { data } = await client.auth.getSession();
@@ -186,14 +245,54 @@
       return true;
     },
     async signIn(code) {
+      if (useSheets) {
+        try { localStorage.setItem(CODE_KEY, code || ""); } catch (e) {}
+        try { await sheets({ a: "ping" }); return { ok: true }; }
+        catch (e) {
+          try { localStorage.removeItem(CODE_KEY); } catch (x) {}
+          return { ok: false, reason: e.message === "unauthorized" ? "code" : "network", message: e.message };
+        }
+      }
       if (!useSupabase) return { ok: true };
       const { error } = await client.auth.signInWithPassword({ email: cfg.teamEmail, password: code });
       return error ? { ok: false, message: error.message } : { ok: true };
     },
-    async signOut() { if (useSupabase) await client.auth.signOut(); },
+    async signOut() {
+      if (useSheets) { try { localStorage.removeItem(CODE_KEY); } catch (e) {} return; }
+      if (useSupabase) await client.auth.signOut();
+    },
+    // move what this person entered in demo mode (in this browser) into the shared storage, once
+    async migrateDemo(name) {
+      if (!shared || !name) return 0;
+      let raw = {};
+      try { if (localStorage.getItem("t2c_migrated")) return 0; raw = JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}"); } catch (e) { return 0; }
+      let n = 0;
+      for (const col of ["orgs", "contacts", "outreach", "notes", "activity"]) {
+        for (const [id, d] of Object.entries(raw[col] || {})) {
+          if (colMap(col).has(id)) continue;                          // already there
+          if ((d.createdBy || d.by) !== name) continue;               // only what this person entered
+          if (String(id).startsWith("seed-")) continue;               // records from seed.json come again by themselves
+          try { await write(col, id, d); n++; } catch (e) { /* skip one that fails */ }
+        }
+      }
+      try { localStorage.setItem("t2c_migrated", "1"); } catch (e) {}
+      return n;
+    },
     // ask the AI assistant through the Supabase function (only in Supabase mode)
-    aiAvailable: useSupabase,
+    aiAvailable: shared,
     async ai(body, signal) {
+      if (useSheets) {
+        let out;
+        try { out = await sheets({ a: "ai", body }, signal); }
+        catch (e) {
+          if (e.code === "cancelled") throw e;
+          if (e.message === "unauthorized") throw { code: "session_expired" };
+          if (e.code === "rate_limited" || e.code === "no_key") throw { code: e.code };
+          throw { code: "upstream_error" };
+        }
+        if (out.text) return out.text;
+        throw { code: "upstream_error" };
+      }
       if (!useSupabase) throw { code: "not_available" };
       const { data } = await client.auth.getSession();                      // the signed-in team session
       const token = data.session && data.session.access_token;
