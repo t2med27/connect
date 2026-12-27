@@ -745,9 +745,9 @@ const typTag=t=>`<span class="typ ${(t||"רשמית")==="לא רשמית"?"i":"f
 const priTag=p=>p?`<span class="pri ${p==="גבוהה"?"h":p==="נמוכה"?"l":"m"}">${esc(p)}</span>`:"";
 
 // ---------- version notice ----------
-const APP_VERSION="2026.12.27.92";
-const WHATS_NEW=["בפס העליון רואים מי מחובר עכשיו. לחיצה פותחת את עמוד הצוות, עם כרטיס התקדמות לכל אחד: פניות פעילות, פגישות, אישורים, איחורים ופעולות השבוע.","אפשר לעבור בין עברית לאנגלית בכפתור EN / עב בפס העליון. באנגלית כל העיצוב מתהפך משמאל לימין.","עודכנו הפניות ל-Harvard Innovation Lab ול-MIT."];
-const WHATS_NEW_EN=["The top bar shows who is online. Click it for the team page, with a progress card for each person: active outreach, meetings, confirmations, overdue items and this week's actions.","Switch between Hebrew and English with the EN / עב button. In English the layout flips to left-to-right.","Outreach to Harvard Innovation Lab and MIT was updated."];
+const APP_VERSION="2026.12.27.93";
+const WHATS_NEW=["המערכת עברה לשמירה משותפת: כל הנתונים נשמרים בגיליון Google, וכל הצוות רואה את אותן פניות בזמן אמת.","הכניסה היא עכשיו עם קוד הצוות. את הקוד מקבלים מסביל.","כל לילה נשמר גיבוי אוטומטי בדרייב.","בפס העליון רואים מי מחובר, ובעמוד הצוות את ההתקדמות של כל אחד."];
+const WHATS_NEW_EN=["The system now uses shared storage: all data is saved in a Google Sheet, and the whole team sees the same outreach in real time.","Sign-in now uses the team code. Ask Sabeel for it.","An automatic backup is saved in Drive every night.","The top bar shows who is online, and the team page shows everyone's progress."];
 // ---------- state ----------
 let me=ls.get("t2c_name")||"",myTeam=ls.get("t2c_team")||"",uid=null;
 let db=null,downloads=null,userCap=null;

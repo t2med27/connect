@@ -3,8 +3,15 @@
 // The website sends every change here, and this script saves it in the sheet "records".
 // It also builds easy-to-read sheets (outreach, contacts, organizations, logs) and makes a daily backup copy in Drive.
 
-// ===== The only line to change: the team code that everyone types when signing in =====
-const TEAM_CODE = "CHANGE-ME";   // write a code of at least 8 characters, for example: T2med-Haifa-2027
+// The team code that everyone types when signing in.
+// setup() creates a random code by itself and writes it in the sheet tab "קוד צוות".
+// To choose your own code instead: Project Settings > Script properties > TEAM_CODE.
+function teamCode() {
+  return PropertiesService.getScriptProperties().getProperty("TEAM_CODE") || "";
+}
+
+// The Google Sheet that holds the data. Leave empty when the script was opened from the sheet itself (Extensions > Apps Script).
+const SHEET_ID = "";
 
 // ----- names used by the script (no need to change) -----
 const DATA_SHEET = "records";                       // the sheet that holds all the data
@@ -24,8 +31,9 @@ function doGet() {
 function doPost(e) {
   let req = {};
   try { req = JSON.parse(e.postData.contents); } catch (err) { return reply({ error: "bad_request" }); }   // read the request
-  if (TEAM_CODE === "CHANGE-ME" || TEAM_CODE.length < 8) return reply({ error: "not_configured" });        // the code was not set yet
-  if (String(req.code || "") !== TEAM_CODE) return reply({ error: "unauthorized" });                       // wrong team code
+  const code = teamCode();
+  if (code.length < 8) return reply({ error: "not_configured" });                                       // the code was not set yet
+  if (String(req.code || "") !== code) return reply({ error: "unauthorized" });                         // wrong team code
   try {
     if (req.a === "ping") return reply({ ok: true, now: Date.now() });              // check the code at sign-in
     if (req.a === "all") return reply(readRows(0, true));                          // everything, when the site opens
@@ -49,9 +57,14 @@ function reply(obj) {
 // Columns of the "records" sheet: A collection, B id, C data (JSON), D updated (time), E deleted
 // =====================================================================
 
+// The spreadsheet file: by its id, or the one this script was opened from
+function book() {
+  return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive();
+}
+
 // Get the data sheet, and create it if it is missing
 function dataSheet() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = book();
   let sh = ss.getSheetByName(DATA_SHEET);
   if (!sh) {
     sh = ss.insertSheet(DATA_SHEET);
@@ -165,11 +178,32 @@ function onOpen() {
 // Run this once from the editor: it creates the sheets and sets the automatic schedule
 function setup() {
   dataSheet();
+  makeTeamCode();
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });   // remove old schedules
   ScriptApp.newTrigger("refreshViews").timeBased().everyHours(1).create();                // readable sheets: every hour
   ScriptApp.newTrigger("dailyBackup").timeBased().everyDays(1).atHour(3).create();        // backup copy: every night around 3:00
+  ScriptApp.newTrigger("onOpen").forSpreadsheet(book()).onOpen().create();                // the T2MED Connect menu in the sheet
   refreshViews();
   backupFolder();
+}
+
+// Create a random team code once, and show it in the sheet tab "קוד צוות" (only people with access to this sheet see it)
+function makeTeamCode() {
+  const props = PropertiesService.getScriptProperties();
+  let code = props.getProperty("TEAM_CODE");
+  if (!code) {
+    const abc = "abcdefghjkmnpqrstuvwxyz23456789";                    // letters and digits that are easy to read
+    let part = function () { let t = ""; for (let i = 0; i < 4; i++) t += abc[Math.floor(Math.random() * abc.length)]; return t; };
+    code = "T2-" + part() + "-" + part() + "-" + part();
+    props.setProperty("TEAM_CODE", code);
+  }
+  const ss = book();
+  const sh = ss.getSheetByName("קוד צוות") || ss.insertSheet("קוד צוות");
+  sh.setRightToLeft(true);
+  sh.clearContents();
+  sh.getRange(1, 1, 3, 1).setValues([["קוד הצוות לכניסה ל-T2MED Connect:"], [code], ["מעבירים את הקוד רק לחברי הצוות. לשינוי: Apps Script, הגדרות הפרויקט, Script properties, TEAM_CODE."]]);
+  sh.getRange(2, 1).setFontSize(18).setFontWeight("bold");
+  sh.setColumnWidth(1, 520);
 }
 
 // Build the readable sheets from the data
@@ -198,7 +232,7 @@ function refreshViews() {
 
 // Write one readable sheet: header row, then the data, right-to-left
 function writeView(name, head, rows) {
-  const ss = SpreadsheetApp.getActive();
+  const ss = book();
   const sh = ss.getSheetByName(name) || ss.insertSheet(name);
   sh.clearContents();
   sh.setRightToLeft(true);
@@ -218,7 +252,7 @@ function backupFolder() {
 function dailyBackup() {
   refreshViews();
   const folder = backupFolder();
-  const file = DriveApp.getFileById(SpreadsheetApp.getActive().getId());
+  const file = DriveApp.getFileById(book().getId());
   const stamp = Utilities.formatDate(new Date(), "Asia/Jerusalem", "yyyy-MM-dd");
   file.makeCopy("T2MED Connect גיבוי " + stamp, folder);
   const limit = Date.now() - KEEP_BACKUPS_DAYS * 86400000;

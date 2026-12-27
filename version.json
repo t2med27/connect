@@ -1,13 +1,11 @@
 {
- "v": "2026.12.27.92",
+ "v": "2026.12.27.93",
  "notes": [
-  "Harvard Innovation Lab עודכנה: ענו ומעוניינים, מחכים לתיאום פגישה. נוספה פנייה לא רשמית ל-MIT.",
-  "רואים מי מחובר עכשיו בפס העליון, ויש עמוד צוות עם ההתקדמות של כל אחד.",
-  "אפשר לעבור בין עברית לאנגלית בכפתור EN / עב."
+  "המערכת עברה לשמירה משותפת בגיליון Google. כל הצוות רואה את אותם נתונים.",
+  "אחרי הרענון נכנסים עם קוד הצוות."
  ],
  "notes_en": [
-  "Harvard Innovation Lab updated: they replied and are interested, waiting to schedule a meeting. Informal outreach to MIT added.",
-  "See who is online in the top bar, plus a team page with everyone's progress.",
-  "Switch between Hebrew and English with the EN / עב button."
+  "The system now uses shared storage in a Google Sheet. The whole team sees the same data.",
+  "After refreshing, sign in with the team code."
  ]
 }
