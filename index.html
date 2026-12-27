@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T2MED Connect</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232dd4bf'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='12' fill='url(%23g)'/%3E%3Cpath d='M20 11v18M11 20h18' stroke='white' stroke-width='3.6' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='20' r='5' fill='white'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b1a2e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -61,7 +63,7 @@ a.btn{text-decoration:none;color:inherit}
 </style>
 <div class="gate" id="gate" hidden>
   <div class="side">
-    <div class="logo"><i>T2</i>T2MED Connect</div>
+    <div class="logo"><svg class="mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#0d9488"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#lgA)"/><path d="M20 11v18M11 20h18" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><circle cx="20" cy="10.5" r="3" fill="#fff"/><circle cx="20" cy="29.5" r="3" fill="#fff"/><circle cx="10.5" cy="20" r="3" fill="#fff"/><circle cx="29.5" cy="20" r="3" fill="#fff"/><circle cx="20" cy="20" r="5" fill="#fff"/><circle cx="20" cy="20" r="2.2" fill="url(#lgA)"/></svg><span class="wm"><b>T2MED</b> <em>Connect</em></span></div>
     <div>
       <div class="eyebrow">מרכז הקשרים והשותפויות</div>
       <h1>ניהול קשרי חוץ ושיתופי פעולה</h1>
@@ -131,7 +133,7 @@ button.nav{background:none;border:0;width:100%;text-align:start;font:inherit;fon
 </style>
 <div class="app" id="app">
   <nav class="sb" id="sb" aria-label="ניווט ראשי">
-    <div class="logo"><i>T2</i>T2MED Connect</div>
+    <div class="logo"><svg class="mark" width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#0d9488"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#lgB)"/><path d="M20 11v18M11 20h18" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><circle cx="20" cy="10.5" r="3" fill="#fff"/><circle cx="20" cy="29.5" r="3" fill="#fff"/><circle cx="10.5" cy="20" r="3" fill="#fff"/><circle cx="29.5" cy="20" r="3" fill="#fff"/><circle cx="20" cy="20" r="5" fill="#fff"/><circle cx="20" cy="20" r="2.2" fill="url(#lgB)"/></svg><span class="wm"><b>T2MED</b> <em>Connect</em></span></div>
     <div class="tag">מרכז הקשרים והשותפויות</div>
     <button class="btn pri add" data-act="newOut" type="button">+ פנייה חדשה</button>
     <a class="nav" href="#dashboard" data-r="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>לוח בקרה</a>
@@ -425,6 +427,108 @@ tbody tr:hover{background:color-mix(in srgb,var(--mint) 7%,var(--panel))}
 .m-a .btn{min-width:150px;min-height:46px;font-size:15.5px}
 @media(max-width:900px){.view{padding:18px}}
 </style>
+<style>
+/* ---------- v3: refined identity ---------- */
+:root{
+  --navy:#0b1a2e;--tealbg:#0d9488;--mint:#2dd4bf;--blue:#2563eb;
+  --bg:light-dark(#f3f6fa,#0a0f18);--panel:light-dark(#ffffff,#121a26);--soft:light-dark(#eef2f7,#1a2332);
+  --line:light-dark(#e3e8ef,#243044);--ink:light-dark(#0f1b2d,#e8eef6);--mute:light-dark(#5b6b80,#94a3b8);
+  --teal:light-dark(#0b8277,#2dd4bf);
+  --grad:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%);
+  --sh:0 1px 2px rgba(15,27,45,.04),0 1px 3px rgba(15,27,45,.06);
+  --sh2:0 12px 32px -8px rgba(15,27,45,.16),0 4px 10px -4px rgba(15,27,45,.08);
+  --ring:0 0 0 4px color-mix(in srgb,var(--mint) 22%,transparent);
+}
+::selection{background:color-mix(in srgb,var(--mint) 35%,transparent)}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 40%,transparent) transparent}
+body{background:radial-gradient(900px 420px at 100% -5%,color-mix(in srgb,var(--mint) 10%,transparent),transparent 60%),radial-gradient(700px 380px at 0% 105%,color-mix(in srgb,var(--blue) 7%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+/* logo */
+.logo{display:flex;align-items:center;gap:11px}
+.logo .mark{flex:none;filter:drop-shadow(0 6px 14px rgba(13,148,136,.35))}
+.wm{font-family:var(--head);font-size:19px;letter-spacing:-.01em;line-height:1;white-space:nowrap}
+.wm b{font-weight:700;color:#fff}.wm em{font-style:normal;font-weight:500;color:var(--mint)}
+.sb .logo{padding:2px 8px 4px}
+.sb .tag{padding:2px 10px 18px;color:#7d90ab;letter-spacing:.01em}
+/* sidebar */
+.sb{background:linear-gradient(180deg,#0c1d33 0%,#0a1626 100%);box-shadow:inset 1px 0 0 rgba(255,255,255,.04)}
+.sb h4{color:#6b7f9c;font-size:11.5px;margin:18px 12px 6px}
+.nav{border-radius:10px;color:#c3cfdf;padding:9px 12px;min-height:40px}
+.nav:hover{background:rgba(255,255,255,.06)}
+.nav.on{background:linear-gradient(90deg,rgba(45,212,191,.05),rgba(45,212,191,.18));color:#fff;box-shadow:inset -3px 0 0 var(--mint)}
+.nav.on svg{opacity:1;color:var(--mint)}
+.nav .c{background:rgba(255,255,255,.09);color:#dbe6f3}
+.subn .dt{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.sb .add{background:var(--grad);border:0;box-shadow:0 8px 20px -6px rgba(13,148,136,.6)}
+.sb .me{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;margin:10px 2px 0}
+/* top bar */
+.top{background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px)}
+.srch input{background-color:var(--soft);border-color:transparent;border-radius:12px}
+.srch input:focus{background-color:var(--panel);border-color:var(--teal);box-shadow:var(--ring);outline:none}
+.bell{border-radius:12px}
+/* buttons and inputs */
+.btn{border-radius:10px;font-weight:600}
+.btn.pri{background:var(--grad);border:0;color:#fff}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn:not(.pri):hover{background:var(--soft);border-color:var(--line)}
+.fld input,.fld select,.fld textarea,.bar input,.bar select,.filters input,.filters select{border-radius:10px;background:var(--panel)}
+.fld input:focus,.fld select:focus,.fld textarea:focus,.bar input:focus,.bar select:focus{border-color:var(--teal);box-shadow:var(--ring);outline:none}
+.fld{color:var(--mute);font-weight:600}
+/* page header */
+.ph h1{font-weight:700;letter-spacing:-.02em}
+.ph p{font-size:15px}
+/* hero */
+.hero{background:radial-gradient(520px 260px at 0% 0%,rgba(45,212,191,.32),transparent 62%),radial-gradient(520px 280px at 100% 120%,rgba(37,99,235,.34),transparent 60%),linear-gradient(135deg,#0c1d33,#0a1626);border:1px solid rgba(255,255,255,.05)}
+.hero .eb{letter-spacing:.01em}
+.hero .seg2{height:10px}
+/* cards */
+.kpi,.box,.tbl,.stat{border-color:var(--line);box-shadow:var(--sh)}
+.kpi{padding:20px 22px}
+.kpi span:not(.ic){font-weight:600}
+.kpi .ic{border-radius:12px;width:40px;height:40px}
+.kpi b{font-weight:700;letter-spacing:-.02em}
+.box h2{font-weight:600;letter-spacing:-.01em;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.hb{padding:7px 0}
+.tr{height:10px;border-radius:999px}
+.tr i{border-radius:999px}
+.stat{padding:8px 16px}
+/* tables */
+th{background:light-dark(#f7f9fc,#162030);color:var(--mute);font-size:12.5px;position:sticky;top:0;z-index:1}
+td{padding:14px}
+.tt{letter-spacing:-.005em}
+.pill{border:1px solid color-mix(in srgb,var(--c) 22%,transparent);font-weight:600}
+.typ{border-radius:6px;padding:1px 7px}
+.av{box-shadow:0 0 0 2px var(--panel)}
+/* kanban */
+.col{background:color-mix(in srgb,var(--soft) 80%,transparent);border:1px solid var(--line)}
+.card{border-radius:12px}
+/* drawer */
+.drawer{background:var(--panel)}
+.dh{background:linear-gradient(180deg,color-mix(in srgb,var(--mint) 7%,var(--panel)),var(--panel))}
+.dh .k{letter-spacing:.01em}
+.dh h2{letter-spacing:-.01em}
+.meta{border-radius:10px}
+details.more{border-radius:12px;background:color-mix(in srgb,var(--soft) 45%,transparent)}
+.dup{border-radius:12px}
+.comp{border-radius:14px}
+/* tabs and chips */
+.tabs2 button{border-radius:999px}
+.tabs2 button.on{background:var(--navy);border-color:var(--navy)}
+.seg{border-radius:10px}
+/* login */
+.gate .side{background:radial-gradient(620px 340px at 0% 0%,rgba(45,212,191,.28),transparent 60%),radial-gradient(560px 320px at 100% 100%,rgba(37,99,235,.3),transparent 60%),linear-gradient(160deg,#0c1d33,#0a1626)}
+.gate .side .wm{font-size:22px}
+.gate .eyebrow{color:var(--mint)}
+.gform{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:32px 30px;box-shadow:var(--sh2)}
+.gform h2{font-weight:700;letter-spacing:-.02em}
+.gform .btn.pri{min-height:50px;border-radius:12px;font-size:16px}
+/* assistant */
+.fab{background:linear-gradient(135deg,#0c1d33,#12294a)}
+.fab-e{background:linear-gradient(135deg,#2dd4bf,#2563eb)}
+.aih{background:radial-gradient(320px 140px at 0% 0%,rgba(45,212,191,.35),transparent 70%),linear-gradient(135deg,#0c1d33,#12294a)}
+/* toasts and modal */
+.toast{background:#0c1d33;border-inline-start-color:var(--mint)}
+.m-ic{background:linear-gradient(135deg,color-mix(in srgb,var(--mint) 28%,transparent),color-mix(in srgb,var(--blue) 20%,transparent))}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script>document.write('<script src="store.js?v='+encodeURIComponent(new URLSearchParams(location.search).get("v")||Date.now())+'"><\/script>')</script>
@@ -485,8 +589,8 @@ const typTag=t=>`<span class="typ ${(t||"רשמית")==="לא רשמית"?"i":"f
 const priTag=p=>p?`<span class="pri ${p==="גבוהה"?"h":p==="נמוכה"?"l":"m"}">${esc(p)}</span>`:"";
 
 // ---------- version notice ----------
-const APP_VERSION="2026.12.27.7";
-const WHATS_NEW=["נוספה פגישה עם נציגי מרכז היזמות של הפקולטה: Zoom עם אורי, היום (27.12.2026) בשעה 18:00."];
+const APP_VERSION="2026.12.27.8";
+const WHATS_NEW=["לוגו חדש ל-T2MED Connect, ופלטת צבעים מחודשת בכחול לילה, טורקיז וכחול.","ליטוש של כל הפרטים: תפריט הצד, הכרטיסים, הטבלאות, הטפסים, הכפתורים ומסך הכניסה."];
 // ---------- state ----------
 let me=ls.get("t2c_name")||"",myTeam=ls.get("t2c_team")||"",uid=null;
 let db=null,downloads=null,userCap=null;
