@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<script>window.T2C_LANG=(()=>{try{return localStorage.getItem("t2c_lang")==="en"?"en":"he"}catch(e){return"he"}})();if(window.T2C_LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";document.title="T2MED Connect"}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T2MED Connect</title>
@@ -74,6 +75,7 @@ a.btn{text-decoration:none;color:inherit}
     <svg class="net" viewBox="0 0 560 360" aria-hidden="true"><g stroke="#34c9b9" stroke-opacity=".35" stroke-width="1.4" fill="none"><path d="M60 300L170 210L300 250L420 140L520 190M170 210L230 90L360 70L420 140M300 250L360 70M230 90L120 120L60 300M420 140L470 40"/></g><g fill="#0b1f33" stroke="#34c9b9" stroke-width="2"><circle cx="60" cy="300" r="7"/><circle cx="170" cy="210" r="10"/><circle cx="300" cy="250" r="8"/><circle cx="420" cy="140" r="12"/><circle cx="520" cy="190" r="6"/><circle cx="230" cy="90" r="7"/><circle cx="360" cy="70" r="9"/><circle cx="120" cy="120" r="5"/><circle cx="470" cy="40" r="6"/></g><circle cx="420" cy="140" r="4" fill="#34c9b9"/><circle cx="170" cy="210" r="3.5" fill="#34c9b9"/></svg>
   </div>
   <div class="fs">
+    <button class="lng lng-gate" type="button" data-lang data-noi18n title="English / עברית"><span class="lng-a">EN</span><span class="lng-b">עב</span></button>
     <form class="gform" id="gateForm">
       <h2>כניסה למערכת</h2>
       <p>הזינו את שמכם, את הצוות ואת קוד הצוות. כל פעולה במערכת תירשם על שמכם.</p>
@@ -159,6 +161,7 @@ button.nav{background:none;border:0;width:100%;text-align:start;font:inherit;fon
       <div class="srch"><kbd class="kk" aria-hidden="true">Ctrl K</kbd><input id="gq" type="search" placeholder="חיפוש פניות, אנשי קשר וארגונים" aria-label="חיפוש כללי" autocomplete="off"><div class="res" id="gres" hidden></div></div>
       <span class="sync" id="sync">טוען נתונים...</span>
       <button class="btn" id="exportBtn" type="button">ייצוא לאקסל</button>
+      <button class="lng" type="button" data-lang data-noi18n title="English / עברית"><span class="lng-a">EN</span><span class="lng-b">עב</span></button>
       <button class="bell" id="bellBtn" type="button" aria-label="התראות"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><b id="bellN" hidden></b></button>
       <div class="notif" id="notif" hidden></div>
     </header>
@@ -718,7 +721,7 @@ const pad=n=>String(n).padStart(2,"0");
 const dStr=t=>{if(!t)return"";const d=typeof t==="string"?new Date(t+"T00:00"):new Date(t);return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`};
 const tStr=t=>{const d=new Date(t);return `${dStr(t)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
-function ago(t){if(!t)return"";const m=Math.round((Date.now()-t)/60000);if(m<1)return"כרגע";if(m<60)return m===1?"לפני דקה":`לפני ${m} דקות`;const h=Math.round(m/60);if(h<24)return h===1?"לפני שעה":h===2?"לפני שעתיים":`לפני ${h} שעות`;const d=Math.round(h/24);if(d===1)return"אתמול";if(d<7)return `לפני ${d} ימים`;return dStr(t)}
+function ago(t){if(!t)return"";if(window.T2C_LANG==="en"){const m=Math.round((Date.now()-t)/60000);if(m<1)return"Just now";if(m<60)return m===1?"1 minute ago":`${m} minutes ago`;const h=Math.round(m/60);if(h<24)return h===1?"1 hour ago":`${h} hours ago`;const d=Math.round(h/24);if(d===1)return"Yesterday";if(d<7)return `${d} days ago`;return dStr(t)}const m=Math.round((Date.now()-t)/60000);if(m<1)return"כרגע";if(m<60)return m===1?"לפני דקה":`לפני ${m} דקות`;const h=Math.round(m/60);if(h<24)return h===1?"לפני שעה":h===2?"לפני שעתיים":`לפני ${h} שעות`;const d=Math.round(h/24);if(d===1)return"אתמול";if(d<7)return `לפני ${d} ימים`;return dStr(t)}
 const norm=s=>String(s||"").toLowerCase().replace(/בע"?מ|\bltd\b|\binc\b|\bllc\b|\bco\b/g," ").replace(/["'׳״.,\-()/]/g," ").replace(/\s+/g," ").trim();
 const similar=(a,b)=>{a=norm(a);b=norm(b);return a.length>2&&b.length>2&&(a===b||a.includes(b)||b.includes(a))};
 const domain=s=>{s=String(s||"").toLowerCase().trim();if(!s)return"";if(s.includes("@"))s=s.split("@")[1];return s.replace(/^https?:\/\//,"").replace(/^www\./,"").split(/[\/?#]/)[0]};
@@ -741,8 +744,9 @@ const typTag=t=>`<span class="typ ${(t||"רשמית")==="לא רשמית"?"i":"f
 const priTag=p=>p?`<span class="pri ${p==="גבוהה"?"h":p==="נמוכה"?"l":"m"}">${esc(p)}</span>`:"";
 
 // ---------- version notice ----------
-const APP_VERSION="2026.12.27.9";
-const WHATS_NEW=["עיצוב חדש לגמרי: תפריט צד ושורת חיפוש שמרחפים כמו זכוכית, וזוהר צבעוני שנע בעדינות בכותרת ובמסך הכניסה.","כרטיסים שמגיבים לתנועת העכבר, ולוח שנה קטן ליד כל פגישה קרובה.","חיפוש מהיר: לוחצים Ctrl+K מכל מקום במערכת."];
+const APP_VERSION="2026.12.27.10";
+const WHATS_NEW=["אפשר לעבור בין עברית לאנגלית בכפתור EN / עב בפס העליון. בחירת השפה נשמרת אצלכם.","באנגלית כל העיצוב מתהפך משמאל לימין, כולל התאריכים, הגיבוי לאקסל ותשובות העוזר.","הנתונים במערכת נשארים זהים בשתי השפות, כך שכל אחד בצוות יכול לעבוד בשפה שנוחה לו."];
+const WHATS_NEW_EN=["You can now switch between Hebrew and English with the EN / עב button in the top bar. Your choice is saved.","In English the whole layout flips to left-to-right, including dates, the Excel backup and the assistant's replies.","The data stays the same in both languages, so each teammate can work in the language they prefer."];
 // ---------- state ----------
 let me=ls.get("t2c_name")||"",myTeam=ls.get("t2c_team")||"",uid=null;
 let db=null,downloads=null,userCap=null;
@@ -783,7 +787,7 @@ function showUser(){
   registerMember();
   render();
   const seenV=ls.get("t2c_ver");
-  if(seenV!==APP_VERSION){ls.set("t2c_ver",APP_VERSION);if(seenV)setTimeout(()=>showModal({icon:"✨",title:"המערכת עודכנה",body:`<p style="margin:0">מה חדש בגרסה הזו:</p><ul>${WHATS_NEW.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`,ok:"מעולה, הבנתי"}),700)}
+  if(seenV!==APP_VERSION){ls.set("t2c_ver",APP_VERSION);if(seenV)setTimeout(()=>showModal({icon:"✨",title:"המערכת עודכנה",body:`<p style="margin:0">מה חדש בגרסה הזו:</p><ul>${(window.T2C_LANG==="en"?WHATS_NEW_EN:WHATS_NEW).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`,ok:"מעולה, הבנתי"}),700)}
 }
 $("gateForm").addEventListener("submit",async e=>{
   e.preventDefault();const v=$("gName").value.trim();if(!v)return;
@@ -845,7 +849,7 @@ function vDash(){
   const mx=a=>Math.max(1,...a.map(x=>x.n??x.k));
   const d=new Date();
   const tot=Math.max(1,all.length);
-  return `<section class="hero">${NET}<div><div class="eb">${d.toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long"})}</div><h1>שלום, ${esc(me.split(" ")[0])} <span class="hand" aria-hidden="true">👋</span></h1><p>${act.length?`${plural(act.length,"פנייה פעילה אחת","פניות פעילות")} מול ${plural(new Set(act.map(o=>o.orgId).filter(Boolean)).size,"ארגון אחד","ארגונים")}`:"עדיין אין פניות פעילות. זה הזמן לפתוח את הראשונה."}</p></div><button class="btn pri" data-act="newOut" type="button">+ פנייה חדשה</button>
+  return `<section class="hero">${NET}<div><div class="eb">${d.toLocaleDateString(window.T2C_LANG==="en"?"en-GB":"he-IL",{weekday:"long",day:"numeric",month:"long"})}</div><h1>שלום, ${esc(me.split(" ")[0])} <span class="hand" aria-hidden="true">👋</span></h1><p>${act.length?`${plural(act.length,"פנייה פעילה אחת","פניות פעילות")} מול ${plural(new Set(act.map(o=>o.orgId).filter(Boolean)).size,"ארגון אחד","ארגונים")}`:"עדיין אין פניות פעילות. זה הזמן לפתוח את הראשונה."}</p></div><button class="btn pri" data-act="newOut" type="button">+ פנייה חדשה</button>
   ${all.length?`<div class="seg2">${ST.map(s=>{const n=all.filter(o=>o.status===s.n).length;return n?`<i style="width:${n/tot*100}%;background:${s.c}" title="${esc(s.n)}: ${n}"></i>`:""}).join("")}</div><div class="lg">${ST.filter(s=>all.some(o=>o.status===s.n)).map(s=>`<span style="--c:${s.c}">${esc(s.n)}: ${all.filter(o=>o.status===s.n).length}</span>`).join("")}</div>`:""}</section>
   ${loadingNote()}
   <div class="kpis">
@@ -972,7 +976,17 @@ function vTeam(){
   ${ms.length?`<div class="tbl"><table class="stack"><thead><tr><th>שם</th><th>צוות</th><th>פניות פעילות באחריות</th><th>כניסה אחרונה</th></tr></thead><tbody>${ms.map(m=>`<tr data-go-owner="${esc(m.name)}"><td>${who(m.name)}</td><td>${esc(m.team||"")}</td><td>${[...O.values()].filter(o=>o.owner===m.name&&isActive(o)).length}</td><td>${esc(ago(m.lastSeen))}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">טוען...</div>`}
   <div class="box" style="margin-top:18px"><h2>גישה למערכת</h2><p style="margin:0">כל מי שיש לו את הקישור ואת קוד הצוות יכול להיכנס, לצפות ולערוך. כדי להחליף את הקוד, משנים את הסיסמה של משתמש הצוות ב-Supabase ומעדכנים את חברי הצוות. השם שמוזן בכניסה משמש לתיעוד הפעולות.</p></div>`;
 }
+function vHelpEN(){
+  return `<div class="ph"><div><h1>Help center</h1><p>How to work with T2MED Connect</p></div></div><div class="box help">
+  <h2>Opening new outreach</h2><ol><li>Click "New outreach" in the side menu.</li><li>Write a title, then pick an organization and a contact from the list, or type a new name and it will be created automatically.</li><li>If someone is already in touch with that organization or person, you will see an alert. You can open the existing outreach, join it as a collaborator, or continue with separate outreach and write the reason.</li><li>More fields, such as channel, date and collaborators, are under "More details".</li></ol>
+  <h2>Updating the status</h2><ol><li>Open the outreach and change its status, or drag its card on the Pipeline board.</li><li>Every status change is recorded on the outreach timeline and in the team activity.</li></ol>
+  <h2>Logging a call or meeting</h2><ol><li>Inside the outreach, in the "Timeline" section, choose "Interaction log" and write what happened and what was agreed.</li><li>Update the "Next action" and the "Follow-up date". Outreach whose follow-up date has passed is marked "Overdue".</li></ol>
+  <h2>Checking whether someone already reached out</h2><ol><li>Search for the organization or person in the top search bar.</li><li>An organization's profile shows all its outreach and the team members in touch with it.</li></ol>
+  <h2>Language</h2><ol><li>The EN / עב button at the top switches the whole system between English and Hebrew. The choice is saved in your browser.</li><li>Values saved in the system stay the same in both languages, so teammates can each work in the language they prefer.</li></ol>
+  <h2>Backup</h2><ol><li>"Export to Excel" in the top bar creates a file with all outreach, contacts, organizations and logs.</li><li>We recommend backing up once a week and keeping the file in a shared folder.</li></ol></div>`;
+}
 function vHelp(){
+  if(window.T2C_LANG==="en")return vHelpEN();
   return `<div class="ph"><div><h1>מרכז הדרכה</h1><p>איך עובדים עם T2MED Connect</p></div></div><div class="box help">
   <h2>פתיחת פנייה חדשה</h2><ol><li>לחצו על "פנייה חדשה" בתפריט הצד.</li><li>כתבו נושא, ובחרו ארגון ואיש קשר מהרשימה, או כתבו שם חדש והוא ייווצר אוטומטית.</li><li>אם מישהו כבר בקשר עם אותו ארגון או אדם, תופיע התרעה. אפשר לפתוח את הפנייה הקיימת, להצטרף אליה כשותף, או להמשיך עם פנייה נפרדת ולכתוב סיבה.</li><li>שדות נוספים, כמו ערוץ, תאריך ושותפים, נמצאים בחלק "פרטים נוספים".</li></ol>
   <h2>עדכון סטטוס</h2><ol><li>פתחו את הפנייה ושנו את הסטטוס, או גררו את הכרטיס בלוח השלבים.</li><li>כל שינוי סטטוס נרשם בציר הזמן של הפנייה ובפעילות הצוות.</li></ol>
@@ -1351,11 +1365,11 @@ $("exportBtn").addEventListener("click",async()=>{
   const sg=[...G.values()].map(g=>({"ארגון":g.name,"סוג":g.type,"תעשייה":g.industry,"מדינה":g.country,"עיר":g.city,"אתר":g.website,"חשיבות":g.importance,"שיתופי פעולה קודמים":g.previous,"הזדמנויות":g.opportunities}));
   const sn=notes.slice().sort((a,b)=>a.at-b.at).map(n=>({"שייך ל":n.targetType==="o"?"פנייה":n.targetType==="c"?"איש קשר":"ארגון","שם":n.targetType==="o"?O.get(n.targetId)?.title:n.targetType==="c"?conName(n.targetId):orgName(n.targetId),"סוג":(NOTEKINDS[n.kind]||NOTEKINDS.note).n,"תוכן":n.text,"נכתב על ידי":n.by,"תאריך":tStr(n.at)}));
   const wb=XLSX.utils.book_new();
-  const add=(rows,name)=>{const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{"":""}]);ws["!cols"]=Object.keys(rows[0]||{a:1}).map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,ws,name)};
+  const add=(rows,name)=>{if(window.T2C_LANG==="en"){const T=window.T2C_TR;rows=rows.map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[T(k),typeof v==="string"?T(v):v])));name=T(name)}const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{"":""}]);ws["!cols"]=Object.keys(rows[0]||{a:1}).map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,ws,name)};
   add(so,"כל הפניות");add(so.filter(r=>r["סוג"]!=="לא רשמית"),"פניות רשמיות");add(so.filter(r=>r["סוג"]==="לא רשמית"),"פניות לא רשמיות");add(sc,"אנשי קשר");add(sg,"ארגונים");add(sn,"תיעוד");
-  wb.Workbook={Views:[{RTL:true}]};
+  if(window.T2C_LANG!=="en")wb.Workbook={Views:[{RTL:true}]};
   const buf=XLSX.write(wb,{type:"array",bookType:"xlsx"});
-  try{await downloads.save({filename:`T2MED Connect גיבוי ${todayISO()}.xlsx`,data:buf});try{await db?.doc("meta/backup").set({at:Date.now(),by:me})}catch(x){}toast("קובץ הגיבוי נשמר")}
+  try{await downloads.save({filename:window.T2C_LANG==="en"?`T2MED Connect backup ${todayISO()}.xlsx`:`T2MED Connect גיבוי ${todayISO()}.xlsx`,data:buf});try{await db?.doc("meta/backup").set({at:Date.now(),by:me})}catch(x){}toast("קובץ הגיבוי נשמר")}
   catch(err){if(err?.code!=="declined")toast("לא ניתן היה לשמור את הקובץ בתצוגה הזו.")}
 });
 
@@ -1369,7 +1383,7 @@ function showModal({icon,title,body,ok,cancel,onOk}){
 }
 function hideModal(){$("modal").hidden=true}
 let updShown=false;
-function checkVersion(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>onVersion(String(j.v||""),j.notes)).catch(()=>{})}
+function checkVersion(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>onVersion(String(j.v||""),window.T2C_LANG==="en"&&j.notes_en?j.notes_en:j.notes)).catch(()=>{})}
 setInterval(checkVersion,60000);addEventListener("visibilitychange",()=>{if(!document.hidden)checkVersion()});setTimeout(checkVersion,4000);
 function onVersion(v,notes){
   if(!v||v<=APP_VERSION||updShown)return;
@@ -1399,7 +1413,7 @@ function vAI(){
     const rows=Object.entries(d).filter(([k,v])=>F[k]&&v).map(([k,v])=>`<dt>${F[k]}</dt><dd>${esc(v)}</dd>`).join("");
     return `<div class="act${a.done?" done":""}"><div class="hd"><span class="kd">${lbl[a.kind]||"פעולה"}${a.done?` · ${a.done==="skip"?"דולג":"נוסף למערכת"}`:""}</span>${a.done?"":`<span style="display:flex;gap:6px"><button class="btn pri" type="button" data-ai="ok" data-mi="${mi}" data-ai2="${ai}">הוספה</button><button class="btn" type="button" data-ai="skip" data-mi="${mi}" data-ai2="${ai}">דילוג</button></span>`}</div><dl>${rows}</dl>${a.warn&&!a.done?`<div class="warn">${esc(a.warn)}</div>`:""}</div>`};
   const body=msgs.map((m,i)=>{const mi=i-1;
-    if(m.role==="user")return `<div class="msg u">${esc(m.text)}${m.files?.length?`<div class="files">קבצים: ${esc(m.files.join(", "))}</div>`:""}</div>`;
+    if(m.role==="user")return `<div class="msg u" data-noi18n>${esc(m.text)}${m.files?.length?`<div class="files">קבצים: ${esc(m.files.join(", "))}</div>`:""}</div>`;
     const pend=(m.actions||[]).filter(a=>!a.done).length;
     return `<div class="msg a${m.err?" err":""}">${esc(m.text)}${m.actions?.length?`<div class="acts2">${pend?`<div class="allbar"><button class="btn pri" type="button" data-ai="all" data-mi="${mi}">${pend>1?`הוספת הכול למערכת (${pend})`:"הוספה למערכת"}</button><span class="sub">אפשר לדלג על פריט לפני ההוספה</span></div>`:`<div class="sub">כל הפריטים טופלו.</div>`}${m.actions.map((a,ai)=>actCard(a,mi,ai)).join("")}</div>`:""}</div>`}).join("")+(aiBusy?`<div class="msg a think"><span class="typing" aria-label="חושב"><i></i><i></i><i></i></span></div>`:"");
   const canImg=!!aiLimits?.images;
@@ -1443,7 +1457,7 @@ function aiRules(){
 המשתמש הנוכחי: ${me}. היום: ${todayISO()}.
 
 כללים:
-1. כתוב תמיד בעברית תקינה, ברורה ותמציתית, בלי סמלים מיותרים, בלי חצים ובלי אימוג'י. פנה בלשון רבים או בניסוח ניטרלי, לא בלשון זכר או נקבה.
+${window.T2C_LANG==="en"?"0. The interface is in English: write your reply text in clear, plain English. Keep the field values from the lists in rule 6 exactly as written in Hebrew.\n":""}1. כתוב תמיד בעברית תקינה, ברורה ותמציתית, בלי סמלים מיותרים, בלי חצים ובלי אימוג'י. פנה בלשון רבים או בניסוח ניטרלי, לא בלשון זכר או נקבה.
 2. ענה רק על סמך הנתונים שבהמשך ועל סמך מה שהמשתמש הדביק או צירף. אל תמציא שמות, תאריכים, מיילים או פרטים. אם מידע חסר, כתוב שהוא חסר.
 3. כשהמשתמש מדביק טקסט או מצרף מסמך, או מבקש להוסיף, לעדכן או לסדר מידע, הצע פעולות. כשהוא רק שואל שאלה, החזר רשימת פעולות ריקה.
 4. לפני שאתה מציע ארגון או איש קשר חדשים, בדוק ברשימות הקיימות. אם הם כבר קיימים, אל תציע אותם שוב: השתמש בשם המדויק שלהם בשדות org או contact של פנייה.
@@ -1720,5 +1734,187 @@ document.addEventListener("pointermove",e=>{const el=e.target.closest&&e.target.
 document.addEventListener("keydown",e=>{const t=e.target.tagName;if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k")||(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(t))){const q=document.getElementById("gq");if(q&&q.offsetParent){e.preventDefault();q.focus();q.select()}}});
 }
 </script>
+<style>
+/* language switch */
+.lng{display:inline-flex;align-items:center;gap:2px;height:38px;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font:700 12px/1 Rubik,Assistant,sans-serif;letter-spacing:.04em;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.lng:hover{border-color:var(--teal);box-shadow:var(--ring)}
+.lng span{display:grid;place-items:center;min-width:32px;height:30px;border-radius:999px;color:var(--mute);transition:background .25s,color .25s}
+.lng .lng-b{font-family:Assistant,sans-serif;font-size:13px;letter-spacing:0}
+:root[lang=he] .lng .lng-b,:root[lang=en] .lng .lng-a{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(6,12,22,.18)}
+.lng-gate{position:absolute;top:18px;inset-inline-end:18px;z-index:3}
+.fs{position:relative}
+/* left-to-right layout for English */
+[dir=ltr] body{font-size:14.5px}
+[dir=ltr] .kk{left:auto;right:10px}
+[dir=ltr] .srch input{background-position:left 12px center;padding-left:38px}
+[dir=ltr] .nav:hover{transform:translateX(2px)}
+[dir=ltr] .nav.on{background:linear-gradient(90deg,rgba(45,212,191,.20),rgba(45,212,191,.04));box-shadow:inset 2px 0 0 var(--mint),0 0 24px -8px rgba(45,212,191,.45)}
+[dir=ltr] tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--mint)}
+[dir=ltr] .drawer{animation-name:slideinL}
+@keyframes slideinL{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+[dir=ltr] h1,[dir=ltr] h2,[dir=ltr] h3{letter-spacing:-.01em}
+[dir=ltr] .toast,[dir=ltr] .msg,[dir=ltr] .tl p{unicode-bidi:plaintext}
+[dir=ltr] :is(.view,.drawer,.notif,.res) :is(td,td div,td a,td b,td small,p,li,h1,h2,h3,h4):not(:has(svg)){unicode-bidi:plaintext;text-align:left}
+[dir=ltr] :is(.view,.drawer,.notif,.res) :is(div,b,strong,span,a):not(:has(*)){unicode-bidi:plaintext}
+[dir=ltr] :is(.view,.drawer,.notif,.res) :is(input:not([type=date]):not([type=datetime-local]):not([type=checkbox]),textarea,select){unicode-bidi:plaintext;text-align:left}
+</style>
+<script>
+(()=>{
+// ---------- T2MED Connect: English translation layer ----------
+// The app is written in Hebrew. In English mode this script translates the interface text on screen.
+// Text that people typed (titles, names, notes) is left as it is, because only known interface phrases are translated.
+const L = window.T2C_LANG;
+const HEB = /[\u0590-\u05FF]/;
+
+// exact interface phrases: Hebrew -> English
+const D = {
+// navigation and frame
+"מי הכיר":"Introduced by","מי מכיר":"Known by","מקור":"Source","מהדורה":"Edition","תעשייה":"Industry","הזדמנויות":"Opportunities","נכתב על ידי":"Written by","תאריך":"Date","תיעוד":"Log","אינטראקציה אחרונה":"Last interaction","בשם":"On behalf of","כן":"Yes","נוצרה על ידי":"Created by","עודכנה על ידי":"Updated by","פנייה ראשונה":"First contact","קישורים":"Links","שותפים":"Collaborators","תאריך יצירה":"Created","פלטפורמות פגישה אפשריות":"Meeting platforms",
+"לוח בקרה":"Dashboard","מרחב העבודה שלי":"My workspace","פניות":"Outreach","כלל הפניות":"All outreach","פניות רשמיות":"Formal outreach","פניות לא רשמיות":"Informal outreach","לוח שלבים":"Pipeline","מעקבים":"Follow-ups","קשרים":"Relationships","אנשי קשר":"Contacts","ארגונים":"Organizations","צוות":"Team","פעילות אחרונה":"Recent activity","הצוות":"Team","מרכז הדרכה":"Help center","יציאה":"Sign out","+ פנייה חדשה":"+ New outreach","פנייה חדשה":"New outreach","מרכז הקשרים והשותפויות":"Partnerships & Relations Hub","חיפוש פניות, אנשי קשר וארגונים":"Search outreach, contacts and organizations","חיפוש כללי":"Search","התראות":"Notifications","ייצוא לאקסל":"Export to Excel","תפריט":"Menu","ניווט ראשי":"Main navigation","טוען נתונים...":"Loading data...","הנתונים מעודכנים":"Data is up to date","מצב הדגמה: הנתונים נשמרים רק בדפדפן הזה":"Demo mode: data is saved in this browser only","הנתונים עדיין לא נטענו":"Data has not loaded yet","החיבור נותק. רעננו את העמוד.":"Connection lost. Please refresh the page.","לא ניתן להתחבר לנתונים. בדקו את החיבור לאינטרנט ורעננו.":"Can't connect to the data. Check your internet connection and refresh.","עדכונים מחברי הצוות":"Updates from the team","אין עדכונים חדשים.":"No new updates.","לא נמצאו תוצאות":"No results found","פנייה":"Outreach","איש קשר":"Contact","ארגון":"Organization",
+// login
+"ניהול קשרי חוץ ושיתופי פעולה":"Managing external relations and partnerships","מרחב העבודה המשותף של צוות T2MED27 ומרכז היזמות.":"The shared workspace of the T2MED27 team and the Entrepreneurship Center.","כל הפניות, הרשמיות והלא רשמיות, במקום אחד":"All outreach, formal and informal, in one place","התרעה לפני פנייה כפולה לאותו אדם או ארגון":"An alert before contacting the same person or organization twice","זיכרון ארגוני שעובר לצוותים של השנים הבאות":"Institutional memory that passes on to future teams","T2MED27 · האקתון היזמות הרפואית":"T2MED27 · Medical Entrepreneurship Hackathon","כניסה למערכת":"Sign in","הזינו את שמכם, את הצוות ואת קוד הצוות. כל פעולה במערכת תירשם על שמכם.":"Enter your name, team and team code. Every action in the system will be recorded under your name.","שם מלא":"Full name","קוד צוות":"Team code","כניסה":"Sign in","מצב הדגמה: הנתונים יישמרו רק בדפדפן הזה. כדי לעבוד כצוות, צריך להשלים את ההגדרה לפי מדריך ההקמה.":"Demo mode: data will be saved in this browser only. To work as a team, complete the setup guide.","קוד הצוות שגוי. נסו שוב או בקשו את הקוד מחברי הצוות.":"Wrong team code. Try again or ask your team for the code.",
+// teams
+"צוות T2MED27: קשרי חוץ ותעשייה":"T2MED27 team: External relations & industry","צוות T2MED27: קליני":"T2MED27 team: Clinical","צוות T2MED27: AI וטכנולוגיה":"T2MED27 team: AI & technology","צוות T2MED27: אקדמי":"T2MED27 team: Academic","צוות T2MED27: שיווק ומדיה":"T2MED27 team: Marketing & media","צוות T2MED27: תפעול":"T2MED27 team: Operations","מרכז היזמות":"Entrepreneurship Center","אחר":"Other","צוות T2MED27":"T2MED27 team","משותף":"Joint",
+// statuses
+"טרם בוצעה פנייה":"Not contacted yet","נשלחה פנייה":"Contacted","ממתינה לתגובה":"Awaiting response","התקבלה תגובה":"Response received","פגישה נקבעה":"Meeting scheduled","בתהליך":"In progress","אושרה":"Confirmed","נדחתה":"Declined","הוקפאה":"On hold",
+// categories
+"חסויות ומימון":"Sponsorship & funding","שותפים מהתעשייה":"Industry partners","שיתוף פעולה בינלאומי":"International collaboration","אוניברסיטאות ומוסדות אקדמיים":"Universities & academic institutions","בתי חולים ומוסדות רפואיים":"Hospitals & medical institutions","מרצים":"Speakers","מנטורים":"Mentors","שופטים":"Judges","משקיעים וקרנות הון סיכון":"Investors & VC funds","חברות HealthTech":"HealthTech companies","שותפים טכנולוגיים":"Technology partners","בוגרי ההאקתון":"Hackathon alumni","שיווק ותקשורת":"Marketing & communications","לוגיסטיקה ותפעול":"Logistics & operations","התייעצות":"Consultation",
+// types, stages, channels, priorities, platforms, org types
+"רשמית":"Formal","לא רשמית":"Informal","פנייה ראשונית":"First contact","המשך קשר":"Follow-up contact","מייל":"Email","טלפון":"Phone","פגישה":"Meeting","גבוהה":"High","בינונית":"Medium","נמוכה":"Low","פגישה פרונטלית":"In person","חברה":"Company","אוניברסיטה":"University","בית חולים":"Hospital","משקיעים וקרנות":"Investors & funds","עמותה":"Nonprofit","מרכז חדשנות":"Innovation center","גוף ממשלתי":"Government body","לא צוין":"Not specified","לא שויך":"Unassigned","לא ידוע":"Unknown",
+// dashboard
+"פניות פעילות":"Active outreach","ממתינות לתגובה":"Awaiting response","מעקבים באיחור":"Overdue follow-ups","שיתופי פעולה שאושרו":"Confirmed partnerships","פגישות שנקבעו":"Meetings scheduled","מחכות לתשובה מהצד השני":"Waiting for the other side","כדאי לטפל בהן היום":"Worth handling today","הכול בזמן":"All on time","התקדמות לפי שלב":"Progress by stage","ללוח השלבים":"Open pipeline","פגישות קרובות":"Upcoming meetings","אין פגישות מתוכננות.":"No meetings scheduled.","דורש טיפול":"Needs attention","אין פניות באיחור או פניות שנתקעו.":"No overdue or stalled outreach.","התפלגות פניות פעילות לפי תחום":"Active outreach by category","עדיין אין נתונים.":"No data yet.","הפעולות הבאות שלי":"My next actions","למרחב שלי":"My workspace","אין לך פניות פעילות.":"You have no active outreach.","לפי אחראי":"By owner","הכול":"All","עדיין אין פעילות":"No activity yet","כל פעולה של חברי הצוות תופיע כאן.":"Every team action will appear here.","עדיין אין פניות פעילות. זה הזמן לפתוח את הראשונה.":"No active outreach yet. Time to open the first one.","טוען נתונים":"Loading data",
+// outreach list
+"פנייה אחת מוצגת":"1 outreach item shown","טבלה":"Table","כל הפניות":"All outreach","רשמיות":"Formal","לא רשמיות":"Informal","סינון לפי מילה":"Filter by keyword","כל הסטטוסים":"All statuses","כל התחומים":"All categories","כל האחראים":"All owners","כל הגופים":"All teams","כל העדיפויות":"All priorities","מיון: עדכון אחרון":"Sort: last update","מיון: תאריך מעקב":"Sort: follow-up date","מיון: תאריך יצירה":"Sort: created","מיון: שם":"Sort: name","רק מעקבים באיחור":"Overdue only","הצגת פניות מהארכיון":"Show archived","נושא הפנייה":"Outreach","ארגון ואיש קשר":"Organization & contact","תחום":"Category","סטטוס":"Status","עדיפות":"Priority","הפעולה הבאה":"Next action","אחראי":"Owner","עדכון אחרון":"Last update","חדש":"New","בארכיון":"Archived","מעקב באיחור":"Overdue","באיחור":"Overdue","אין פניות שמתאימות לסינון":"No outreach matches the filter","נסו לשנות את הסינון או את החיפוש.":"Try changing the filter or search.","עדיין אין פניות":"No outreach yet","כל פנייה, רשמית או לא רשמית, מתחילה כאן.":"Every outreach, formal or informal, starts here.","גררו כרטיס לעמודה אחרת כדי לשנות את הסטטוס":"Drag a card to another column to change its status","סוג הפנייה":"Outreach type",
+// follow-ups and workspace
+"פניות שדורשות פעולה, לפי תאריך המעקב":"Outreach that needs action, by follow-up date","אין מעקבים באיחור.":"No overdue follow-ups.","אין מעקבים מתוכננים.":"No planned follow-ups.","אין פניות שנתקעו.":"No stalled outreach.","בטיפולי":"Owned by me","בשיתוף עם אחרים":"Shared with others","פניות באחריותי":"Outreach I own","פניות בשיתוף עם חברי צוות אחרים":"Outreach shared with teammates","פניות שפתחתי והועברו לאחרים":"Outreach I opened that moved to others","הפעילות שלי":"My activity",
+// contacts and orgs pages
+"מאגר משותף. איש קשר אחד יכול להיות קשור לכמה פניות":"A shared database. One contact can be linked to several outreach items","+ איש קשר":"+ Contact","חיפוש לפי שם, ארגון, תחום או עיר":"Search by name, organization, expertise or city","שם":"Name","תפקיד וארגון":"Role & organization","תחום מומחיות":"Expertise","מיקום":"Location","אחראי הקשר":"Relationship owner","אין תוצאות":"No results","נסו חיפוש אחר.":"Try another search.","עדיין אין אנשי קשר":"No contacts yet","אנשי קשר נוצרים גם אוטומטית מתוך פנייה חדשה.":"Contacts are also created automatically from new outreach.","חברות, אוניברסיטאות, בתי חולים, קרנות ומרכזי חדשנות":"Companies, universities, hospitals, funds and innovation centers","+ ארגון":"+ Organization","חיפוש לפי שם, סוג, תעשייה או מיקום":"Search by name, type, industry or location","סוג ותעשייה":"Type & industry","חשיבות":"Importance","חברי צוות בקשר":"Team members in touch","עדיין אין ארגונים":"No organizations yet","ארגונים נוצרים גם אוטומטית מתוך פנייה חדשה.":"Organizations are also created automatically from new outreach.",
+// activity, team, help
+"כל מה שקרה במערכת, לפי סדר כרונולוגי":"Everything that happened in the system, in order","כל המשתמשים שנכנסו למערכת. הרשימה מתעדכנת אוטומטית":"Everyone who has signed in. The list updates automatically","פניות פעילות באחריות":"Active outreach owned","כניסה אחרונה":"Last sign-in","גישה למערכת":"System access","כל מי שיש לו את הקישור ואת קוד הצוות יכול להיכנס, לצפות ולערוך. כדי להחליף את הקוד, משנים את הסיסמה של משתמש הצוות ב-Supabase ומעדכנים את חברי הצוות. השם שמוזן בכניסה משמש לתיעוד הפעולות.":"Anyone with the link and the team code can sign in, view and edit. To change the code, change the team user's password in Supabase and tell the team. The name entered at sign-in is used to record actions.","טוען...":"Loading...",
+// drawer and forms
+"פרטי הפנייה":"Outreach details","העברה לארכיון":"Archive","שחזור מהארכיון":"Restore from archive","סגירה":"Close","הקלידו שם ארגון קיים או חדש":"Type an existing or new organization","הקלידו שם איש קשר קיים או חדש":"Type an existing or new contact","למשל: שיתוף פעולה עם חברת מכשור רפואי":"e.g. Partnership with a medical device company","אחראי להמשך הטיפול":"Owner","למשל: לשלוח מצגת":"e.g. Send the deck","תאריך מעקב":"Follow-up date","מועד פגישה":"Meeting time","פלטפורמת הפגישה":"Meeting platform","פרטים נוספים":"More details","שלב הקשר":"Relationship stage","ערוץ התקשרות":"Channel","בשם מי נעשית הפנייה":"On behalf of","תאריך פנייה ראשונה":"First contact date","תאריך אינטראקציה אחרונה":"Last interaction date","שותפים נוספים (שמות מופרדים בפסיקים)":"Collaborators (names separated by commas)","סיכום ההתכתבות עד כה":"Summary so far","קישורים למסמכים":"Document links","כל קישור בשורה נפרדת":"One link per line","שמירת שינויים":"Save changes","יצירת הפנייה":"Create outreach","מחיקה":"Delete","לחצו שוב למחיקה לצמיתות":"Click again to delete permanently","מסמכים וקישורים":"Documents & links","ציר זמן":"Timeline","הערה":"Note","תיעוד אינטראקציה":"Interaction log","שינוי סטטוס":"Status change","עדכון":"Update","מה קרה, מה נאמר, מה סוכם":"What happened, what was said, what was agreed","הוספה לציר הזמן":"Add to timeline","אין רישומים עדיין.":"No entries yet.","סוג רישום":"Entry type","ארגון קיים במערכת":"Existing organization","ארגון חדש ייווצר בשמירה":"A new organization will be created on save","איש קשר קיים במערכת":"Existing contact","איש קשר חדש ייווצר בשמירה":"A new contact will be created on save","יש כבר קשר פעיל עם הגורם הזה":"There is already an active relationship here","כדי לא לפנות פעמיים, בדקו את הפניות הקיימות לפני שממשיכים.":"To avoid contacting them twice, check the existing outreach before you continue.","פתיחה":"Open","הצטרפות כשותף":"Join as collaborator","ממשיכים בכל זאת עם פנייה נפרדת? כתבו את הסיבה":"Continuing with separate outreach anyway? Write the reason","למשל: מטרה אחרת, איש קשר אחר באותו ארגון":"e.g. A different goal, a different contact at the same organization","האם התכוונתם לארגון קיים?":"Did you mean an existing organization?","בחירה בארגון הזה":"Use this organization","ייתכן שאיש הקשר כבר קיים":"This contact may already exist","אם זה אדם אחר, אפשר להמשיך לשמור.":"If it's a different person, you can save anyway.","ייתכן שהארגון כבר קיים":"This organization may already exist","אם זה ארגון אחר, אפשר להמשיך לשמור.":"If it's a different organization, you can save anyway.","איש קשר חדש":"New contact","פרטי איש הקשר":"Contact details","העתקת פרטים":"Copy details","+ פנייה":"+ Outreach","תפקיד":"Role","קישור LinkedIn":"LinkedIn link","מדינה":"Country","עיר":"City","אחראי הקשר בצוות":"Relationship owner","מי הכיר לנו":"Introduced by","מי בצוות מכיר את איש הקשר":"Who on the team knows this contact","מקור הקשר":"Source","למשל: כנס, LinkedIn, האקתון קודם":"e.g. Conference, LinkedIn, previous hackathon","מהדורת ההאקתון":"Hackathon edition","הוספת איש קשר":"Add contact","פניות קשורות":"Related outreach","אין פניות לאיש קשר זה.":"No outreach for this contact.","ארגון חדש":"New organization","פרטי הארגון":"Organization details","אתר":"Website","שם הארגון":"Organization name","סוג":"Type","תעשייה או תחום":"Industry or field","חשיבות אסטרטגית":"Strategic importance","שיתופי פעולה קודמים":"Previous collaborations","למשל: חסות בהאקתון 2026":"e.g. Sponsor at the 2026 hackathon","הזדמנויות עתידיות":"Future opportunities","הוספת ארגון":"Add organization","חברי צוות בקשר עם הארגון":"Team members in touch with this organization","עדיין אין חברי צוות בקשר עם הארגון.":"No team members in touch with this organization yet.","אין פניות לארגון זה.":"No outreach for this organization.","אין אנשי קשר משויכים.":"No linked contacts.",
+// toasts and errors
+"הפנייה עודכנה":"Outreach updated","הפנייה נוצרה":"Outreach created","איש הקשר עודכן":"Contact updated","איש הקשר נוסף":"Contact added","הארגון עודכן":"Organization updated","הארגון נוסף":"Organization added","הרשומה נמחקה":"Record deleted","הפנייה שוחזרה":"Outreach restored","הפנייה הועברה לארכיון":"Outreach archived","הפרטים הועתקו":"Details copied","ההעתקה נחסמה בדפדפן":"The browser blocked copying","קובץ הגיבוי נשמר":"Backup file saved","נוסף למערכת":"Added to the system","השמירה נכשלה. נסו שוב בעוד רגע.":"Saving failed. Try again in a moment.","אין לך הרשאה לשמור שינויים. בקשו מבעל המערכת הרשאת Contributor או Editor.":"You don't have permission to save changes.","מאגר הנתונים מלא. ייצאו לאקסל ומחקו רשומות ישנות.":"The database is full. Export to Excel and delete old records.","הרשומה לא נמצאה. ייתכן שנמחקה.":"Record not found. It may have been deleted.","הרשומה נמחקה על ידי משתמש אחר":"The record was deleted by another user","יש קשר פעיל קיים. הצטרפו לפנייה הקיימת, או כתבו סיבה לפנייה נפרדת.":"There's an active relationship. Join the existing outreach, or write a reason for separate outreach.","רכיב האקסל לא נטען. רעננו ונסו שוב.":"The Excel component didn't load. Refresh and try again.","הורדת קבצים אינה זמינה בתצוגה הזו.":"File download isn't available here.","לא ניתן היה לשמור את הקובץ בתצוגה הזו.":"The file couldn't be saved here.","השמירה המשותפת אינה זמינה בתצוגה הזו.":"Shared saving isn't available here.","נוספו רשומות חדשות למערכת":"New records were added to the system",
+// modal
+"יש עדכון חדש למערכת":"A new system update is available","כדי לקבל את הגרסה החדשה צריך לרענן את העמוד. מה שכבר נשמר במערכת לא ייפגע.":"Refresh the page to get the new version. Everything already saved stays as it is.","אישור ורענון":"OK, refresh","המערכת עודכנה":"The system was updated","מה חדש בגרסה הזו:":"What's new in this version:","מעולה, הבנתי":"Great, got it","אישור":"OK","אם העמוד לא התרענן, סגרו אותו ופתחו מחדש.":"If the page didn't refresh, close it and open it again.",
+// assistant
+"צריכים עזרה?":"Need help?","העוזר של T2MED":"T2MED assistant","מוכן לעזור":"Ready to help","שיחה חדשה":"New chat","פתיחת עוזר AI":"Open AI assistant","עוזר AI":"AI assistant","שלום! אני העוזר של T2MED Connect. אפשר לשאול אותי על הפניות, אנשי הקשר והארגונים, או להדביק טקסט ממייל, מסיכום פגישה או מכרטיס ביקור, ולצרף קובץ PDF, Word או תמונה. אציע איפה לתייק את המידע, ושום דבר לא יישמר במערכת בלי אישור.":"Hi! I'm the T2MED Connect assistant. Ask me about outreach, contacts and organizations, or paste text from an email, meeting notes or a business card, and attach a PDF, Word file or image. I'll suggest where to file the information, and nothing is saved without approval.","מה דורש טיפול השבוע?":"What needs attention this week?","סכם את מצב הפניות הרשמיות הפעילות":"Summarize the active formal outreach","לאילו ארגונים עדיין לא פנינו בכלל?":"Which organizations haven't we contacted at all?","אילו פניות ממתינות לתגובה יותר משבוע?":"Which outreach has been awaiting a response for over a week?","כתבו שאלה, או הדביקו טקסט שצריך לסדר":"Ask a question, or paste text to organize","קובץ":"File","PDF, Word, טקסט או תמונה":"PDF, Word, text or image","PDF, Word, טקסט":"PDF, Word, text","שליחה":"Send","עצירה":"Stop","הסרה":"Remove","העוזר יפעל אחרי הקמת Supabase והשלמת שלב 4 במדריך ההקמה.":"The assistant will work after Supabase is set up and step 4 of the setup guide is done.","העוזר לא זמין כרגע.":"The assistant isn't available right now.","הוספה":"Add","דילוג":"Skip","הוספה למערכת":"Add to the system","אפשר לדלג על פריט לפני ההוספה":"You can skip an item before adding","כל הפריטים טופלו.":"All items handled.","רישום בציר הזמן":"Timeline entry","עדכון בפנייה קיימת":"Update to existing outreach","שייך ל":"Belongs to","נושא":"Title","תוכן":"Content","סיכום":"Summary","ערוץ":"Channel","פלטפורמה":"Platform","מומחיות":"Expertise","העצירה בוצעה.":"Stopped.","משהו השתבש. נסו לשלוח שוב.":"Something went wrong. Try sending again.","לא הצלחתי לקרוא את הקובץ. נסו להעתיק ממנו את הטקסט ולהדביק כאן.":"I couldn't read the file. Try copying its text and pasting it here.","העוזר עוד לא הופעל. צריך להשלים את שלב 4 במדריך ההקמה.":"The assistant isn't set up yet. Complete step 4 of the setup guide.","חסר מפתח Gemini בהגדרות של Supabase. ראו שלב 4 במדריך ההקמה.":"The Gemini key is missing in Supabase. See step 4 of the setup guide.","הגעתם למגבלת הבקשות של Gemini בחינם. נסו שוב בעוד דקה, ואם זה חוזר, מחר.":"You've reached Gemini's free request limit. Try again in a minute, or tomorrow if it repeats.","לא הצלחתי לקבל תשובה. בדקו את החיבור לאינטרנט ונסו שוב.":"I couldn't get an answer. Check your internet connection and try again.","התשובה לא התקבלה במבנה הנכון. נסו לשלוח שוב.":"The answer came back in the wrong format. Try sending again.","הטקסט או הקובץ ארוכים מדי. נסו לשלוח חלק קטן יותר.":"The text or file is too long. Try sending a smaller part.","לא ניתן לקרוא את התמונה. נסו קובץ אחר.":"The image can't be read. Try another file.","לא התקבלה תשובה ברורה.":"No clear answer was received.","הרשומה שאליה זה שייך לא נמצאה. בדקו לפני ההוספה.":"The record this belongs to wasn't found. Check before adding.","אפשר לעדכן רק פנייה קיימת.":"Only existing outreach can be updated.","הרשומה שאליה זה שייך לא נמצאה.":"The record this belongs to wasn't found.","נוסף באמצעות העוזר":"Added with the assistant"
+};
+// months, short
+D["ינו׳"]="Jan";D["פבר׳"]="Feb";D["מרץ"]="Mar";D["אפר׳"]="Apr";D["מאי"]="May";D["יוני"]="Jun";D["יולי"]="Jul";D["אוג׳"]="Aug";D["ספט׳"]="Sep";D["אוק׳"]="Oct";D["נוב׳"]="Nov";D["דצמ׳"]="Dec";
+
+const ex = t => D[t];
+const q = s => tr(s) || s;   // translate a known phrase, keep anything else as written
+
+// phrases with numbers, names or dates in them
+const P = [
+  [/^(\d+) פניות מוצגות$/, m=>`${m[1]} outreach items shown`],
+  [/^(\d+) פניות פעילות$/, m=>`${m[1]} active outreach items`],
+  [/^פנייה פעילה אחת$/, ()=>"1 active outreach item"],
+  [/^(\d+) ארגונים$/, m=>`${m[1]} organizations`],
+  [/^ארגון אחד$/, ()=>"1 organization"],
+  [/^(.+) מול (.+)$/, m=>{const a=tr(m[1]),b=tr(m[2]);return a&&b?`${a} with ${b}`:null}],
+  [/^(\d+) רשמיות$/, m=>`${m[1]} formal`],[/^רשמית אחת$/, ()=>"1 formal"],
+  [/^(\d+) לא רשמיות$/, m=>`${m[1]} informal`],[/^לא רשמית אחת$/, ()=>"1 informal"],
+  [/^(\d+) פגישות נקבעו$/, m=>`${m[1]} meetings scheduled`],[/^פגישה אחת נקבעה$/, ()=>"1 meeting scheduled"],
+  [/^שלום, (.+)$/, m=>`Hello, ${m[1]}`],
+  [/^עד (.+)$/, m=>`Due ${m[1]}`],
+  [/^פגישה: (.+)$/, m=>`Meeting: ${m[1]}`],
+  [/^היום · (.+)$/, m=>`Today · ${m[1]}`],
+  [/^מעקב באיחור מאז (.+)$/, m=>`Follow-up overdue since ${m[1]}`],
+  [/^ללא עדכון (.+)$/, m=>`Last update ${m[1]}`],
+  [/^עודכן (.+)$/, m=>`Updated ${m[1]}`],
+  [/^אחראי: (.+)$/, m=>`Owner: ${q(m[1])}`],
+  [/^(\d+) פניות פעילות$/, m=>`${m[1]} active outreach`],
+  [/^הוספת הכול למערכת \((\d+)\)$/, m=>`Add all to the system (${m[1]})`],
+  [/^(\d+) פריטים נוספו למערכת$/, m=>`${m[1]} items added to the system`],
+  [/^באחריות (.+)$/, m=>`Owned by ${m[1]}`],
+  [/^קבצים: (.+)$/, m=>`Files: ${m[1]}`],
+  [/^הפנייה תירשם על שם (.+)\.$/, m=>`This outreach will be recorded under ${m[1]}.`],
+  [/^יצירה: (.+?), (.+?)\. עדכון אחרון: (.*?), (.+)\.$/, m=>`Created: ${m[1]}, ${m[2]}. Last update: ${m[3]}, ${m[4]}.`],
+  [/^(.+): (\d+)$/, m=>{const a=tr(m[1]);return a?`${a}: ${m[2]}`:null}],
+  // activity and timeline messages, which are saved in Hebrew
+  [/^(.*) \(באמצעות העוזר\)$/, m=>{const a=tr(m[1]);return `${a||m[1]} (via assistant)`}],
+  [/^פנייה חדשה: "(.+)"$/, m=>`New outreach: "${m[1]}"`],
+  [/^"(.+)" הועברה לסטטוס "(.+)"$/, m=>`"${m[1]}" moved to "${q(m[2])}"`],
+  [/^"(.+)" הועברה לסטטוס "(.+)" על ידי (.+)$/, m=>`"${m[1]}" moved to "${q(m[2])}" by ${m[3]}`],
+  [/^הערה חדשה ב"(.+)"$/, m=>`New note on "${m[1]}"`],
+  [/^תיעוד אינטראקציה ב"(.+)"$/, m=>`Interaction logged on "${m[1]}"`],
+  [/^ארגון חדש: "(.+)"$/, m=>`New organization: "${m[1]}"`],
+  [/^איש קשר חדש: "(.+)"$/, m=>`New contact: "${m[1]}"`],
+  [/^עדכון בפנייה "(.+)"$/, m=>`Outreach updated: "${m[1]}"`],
+  [/^עדכון באיש הקשר "(.+)"$/, m=>`Contact updated: "${m[1]}"`],
+  [/^עדכון בארגון "(.+)"$/, m=>`Organization updated: "${m[1]}"`],
+  [/^האחריות על "(.+)" הועברה אל (.+)$/, m=>`Ownership of "${m[1]}" moved to ${m[2]}`],
+  [/^נקבעה פגישה בנושא "(.+)": (.+)$/, m=>`Meeting scheduled for "${m[1]}": ${m[2]}`],
+  [/^"(.+)" הועברה לארכיון$/, m=>`"${m[1]}" archived`],
+  [/^"(.+)" שוחזרה מהארכיון$/, m=>`"${m[1]}" restored from archive`],
+  [/^"(.+)" נמחקה מהמערכת$/, m=>`"${m[1]}" deleted`],
+  [/^הצטרפות כשותף לפנייה "(.+)"$/, m=>`Joined "${m[1]}" as collaborator`],
+  [/^הסטטוס שונה מ"(.+)" ל"(.+)"$/, m=>`Status changed from "${q(m[1])}" to "${q(m[2])}"`],
+  [/^האחריות הועברה מ(.+) אל (.+)$/, m=>`Ownership moved from ${q(m[1])} to ${m[2]}`],
+  [/^תאריך המעקב נקבע ל-(.+)$/, m=>`Follow-up date set to ${m[1]}`],
+  [/^נקבעה פגישה: (.+)$/, m=>`Meeting scheduled: ${m[1]}`],
+  [/^הפנייה נוצרה על ידי (.+)$/, m=>`Outreach created by ${m[1]}`],
+  [/^הפנייה נוצרה באמצעות העוזר על ידי (.+)$/, m=>`Outreach created with the assistant by ${m[1]}`],
+  [/^נוסף שותף לפנייה: (.+)$/, m=>`Collaborator added: ${m[1]}`],
+  [/^הפנייה הועברה לארכיון$/, ()=>"Outreach archived"],
+  [/^הפנייה שוחזרה מהארכיון$/, ()=>"Outreach restored from archive"],
+  [/^פנייה חדשה מאת (.+): "(.+)"$/, m=>`New outreach from ${m[1]}: "${m[2]}"`],
+  [/^(הערה חדשה|תיעוד חדש) מאת (.+) ב"(.+)"$/, m=>`${m[1]==="תיעוד חדש"?"New log":"New note"} from ${m[2]} on "${m[3]}"`],
+  [/^הצטרפת לפנייה של (.+)$/, m=>`You joined ${m[1]}'s outreach`],
+  [/^ייתכן שהארגון כבר קיים: (.+)\. בהוספה הוא יקושר לרשומה הקיימת\.$/, m=>`This organization may already exist: ${m[1]}. Adding will link to the existing record.`],
+  [/^ייתכן שאיש הקשר כבר קיים: (.+)\. בהוספה הוא יקושר לרשומה הקיימת\.$/, m=>`This contact may already exist: ${m[1]}. Adding will link to the existing record.`],
+  [/^יש כבר פנייה פעילה לארגון הזה: "(.+)" \(באחריות (.+)\)\.$/, m=>`There's already active outreach to this organization: "${m[1]}" (owned by ${q(m[2])}).`],
+  [/^לא ניתן למחוק: (.+) לרשומה הזו\. העבירו אותן לארכיון או שנו את השיוך קודם\.$/, ()=>"Can't delete: outreach is linked to this record. Archive it or change the link first."],
+  [/^(\d+) פניות עודכנו מאז הכניסה הקודמת שלך$/, m=>`${m[1]} outreach items were updated since your last visit`],
+  [/^פנייה אחת עודכנה מאז הכניסה הקודמת שלך$/, ()=>"1 outreach item was updated since your last visit"]
+];
+
+function tr(text){
+  const t = text.trim();
+  if (!t || !HEB.test(t)) return null;
+  if (ex(t)) return ex(t);
+  for (const [re, fn] of P){ const m = t.match(re); if (m){ const out = fn(m); if (out) return out; } }
+  for (const sep of [" · ", ", "]){                           // phrases joined with separators
+    if (t.includes(sep)){ const parts = t.split(sep); const outp = parts.map(p => tr(p) || p); if (outp.some((x,i)=>x!==parts[i])) return outp.join(sep); }
+  }
+  return null;
+}
+window.T2C_TR = s => (L === "en" ? (tr(String(s ?? "")) || s) : s);
+if (L !== "en") return;
+
+const ATTRS = ["placeholder", "title", "aria-label"];
+function skip(el){ return el && el.closest && el.closest("[data-noi18n],script,style,textarea"); }
+function doText(node){
+  if (!HEB.test(node.nodeValue) || skip(node.parentElement)) return;
+  const out = tr(node.nodeValue);
+  if (out){ const lead = node.nodeValue.match(/^\s*/)[0], tail = node.nodeValue.match(/\s*$/)[0]; node.nodeValue = lead + out + tail; }
+}
+function doEl(el){
+  if (skip(el)) return;
+  for (const a of ATTRS){ const v = el.getAttribute(a); if (v && HEB.test(v)){ const o = tr(v); if (o) el.setAttribute(a, o); } }
+  if (el.tagName === "OPTION" && !el.hasAttribute("value")) el.setAttribute("value", el.textContent); // keep the saved value in Hebrew
+  if (el.tagName === "INPUT" && (el.type === "button" || el.type === "submit") && HEB.test(el.value)){ const o = tr(el.value); if (o) el.value = o; }
+}
+function walk(root){
+  if (root.nodeType === 3){ doText(root); return; }
+  if (root.nodeType !== 1) return;
+  doEl(root);
+  root.querySelectorAll("*").forEach(doEl);
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n; while ((n = w.nextNode())) doText(n);
+}
+walk(document.body);
+new MutationObserver(list => {
+  for (const m of list){
+    if (m.type === "characterData") doText(m.target);
+    else if (m.type === "attributes") doEl(m.target);
+    else m.addedNodes.forEach(walk);
+  }
+}).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+})();
+</script>
+<script>document.addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(!b)return;try{localStorage.setItem("t2c_lang",window.T2C_LANG==="en"?"he":"en")}catch(x){}location.reload()});</script>
 </body>
 </html>

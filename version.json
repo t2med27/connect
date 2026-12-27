@@ -1,1 +1,13 @@
-{"v": "2026.12.27.9", "notes": ["עיצוב חדש לגמרי: תפריט צד ושורת חיפוש שמרחפים כמו זכוכית, וזוהר צבעוני שנע בעדינות בכותרת ובמסך הכניסה.", "כרטיסים שמגיבים לתנועת העכבר, ולוח שנה קטן ליד כל פגישה קרובה.", "חיפוש מהיר: לוחצים Ctrl+K מכל מקום במערכת."]}
+{
+ "v": "2026.12.27.10",
+ "notes": [
+  "אפשר לעבור בין עברית לאנגלית בכפתור EN / עב בפס העליון.",
+  "באנגלית כל העיצוב מתהפך משמאל לימין, כולל תאריכים, גיבוי ותשובות העוזר.",
+  "הנתונים נשארים זהים בשתי השפות."
+ ],
+ "notes_en": [
+  "Switch between Hebrew and English with the EN / עב button in the top bar.",
+  "In English the layout flips to left-to-right, including dates, backup and assistant replies.",
+  "The data stays the same in both languages."
+ ]
+}
